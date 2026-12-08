@@ -1,0 +1,12 @@
+{
+  "name": "arrival-email-generator",
+  "version": "1.26.0",
+  "description": "Web tool for travel agents to prepare the new-member arrival email for The Grand Ho Tram",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run_all.js"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.0"
+  }
+}

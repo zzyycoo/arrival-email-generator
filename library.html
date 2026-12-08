@@ -130,7 +130,7 @@ Projects that can actually earn money. The curated ones were checked by hand; th
   </div>
 </div>
 
-<div class="card" id="adminCard" style="display:none">
+<div class="card hide" id="adminCard">
   <h2 style="font-size:15px;color:var(--muted);margin:0 0 12px;text-transform:uppercase;letter-spacing:.04em">管理 · Admin</h2>
   <div class="lock" id="lock" style="margin:0">
     <input type="password" id="pw" placeholder="管理密码 · Admin password">
@@ -180,6 +180,16 @@ const STATUS_NAME = { new: "待筛选", curated: "已核实", archived: "已归�
 function esc(s){
   return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 }
+
+// Links come from an external feed, so the scheme has to be checked before
+// the url reaches an href. esc() escapes characters, it does not stop a
+// javascript: url from running when the link is clicked.
+function safeUrl(u){
+  const s = String(u == null ? "" : u).trim();
+  if (!/^https?:\/\//i.test(s)) return "";
+  return s;
+}
+
 
 async function api(path){
   const res = await fetch(API + path + (path.includes("?") ? "&" : "?") + "t=" + Date.now(), {
@@ -274,7 +284,8 @@ async function openProject(slug){
   $("dKv").innerHTML = kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
 
   $("dBody").textContent = p.detail || p.summary || "";
-  $("dLink").innerHTML = p.url ? `链接 · Link: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a>` : "";
+  const link = safeUrl(p.url);
+  $("dLink").innerHTML = link ? `链接 · Link: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a>` : "";
   $("dNotes").textContent = p.notes || "";
 
   $("main").style.display = "none";
@@ -297,11 +308,25 @@ $("fEffort").onchange = () => { page = 1; loadList(); };
 
 // admin
 $("adminCard").classList.remove("hide");
+// Probe an endpoint that actually requires the admin password before we
+// let anyone into the admin panel. The list endpoint is public, so it can
+// never tell us whether the password was right.
+async function checkPassword(){
+  const res = await fetch(API + "/api/stats?t=" + Date.now(), {
+    headers: PW ? { "X-Admin-Password": PW } : {},
+    cache: "no-store",
+  });
+  if (res.status === 401) throw new Error("unauthorized");
+  if (!res.ok) throw new Error("request failed");
+  return true;
+}
+
 $("go").onclick = async () => {
-  PW = $("pw").value;
+  PW = $("pw").value.trim();
   $("aErr").textContent = "";
+  $("go").disabled = true;
   try {
-    await loadList();
+    await checkPassword();
     $("lock").style.display = "none";
     $("adminBody").style.display = "block";
     $("pw").value = "";
@@ -309,7 +334,13 @@ $("go").onclick = async () => {
     loadAdmin();
   } catch (e){
     PW = "";
-    $("aErr").textContent = "密码错误 · Wrong password";
+    $("lock").style.display = "";
+    $("adminBody").style.display = "none";
+    $("aErr").textContent = e && e.message === "unauthorized"
+      ? "密码错误 · Wrong password"
+      : "无法验证密码 · Could not verify the password";
+  } finally {
+    $("go").disabled = false;
   }
 };
 $("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });

@@ -11,11 +11,43 @@ Web tool for travel agents to prepare the new-member arrival email for The Grand
 - Download the table as a PNG image
 - Representative Code is saved in the browser after first use
 
-Current version: v1.25
+Current version: v1.26
 
 Single static file (`index.html`), no build step. Host with GitHub Pages.
 
 ## Changelog
+
+### v1.26
+
+- **The admin panel on the library page opens now.** It was hidden with an
+  inline `display:none` while the script tried to reveal it by removing a
+  class, so the two fought each other and the panel never appeared. The
+  queue, the source status and the collector log are reachable again.
+- **The admin password is checked for real.** The "Enter" button used to
+  call the public project list, which answers to everybody, so any password
+  looked correct. It now asks an endpoint that does require the password
+  and refuses the wrong one.
+- **Links from the collector can no longer carry a `javascript:` url.** Only
+  `http` and `https` are turned into a link; anything else is not shown.
+- **The date of birth check is right.** Filling in today was accepted while
+  a later date in the same month was rejected with the wrong message. The
+  whole date is now compared, and "today" and "in the future" are reported
+  separately.
+- **The PNG table sizes its columns to the content.** The widths were fixed,
+  so a long Vietnamese name ran into the next column. Every column is now
+  measured and long values are cut with an ellipsis.
+- **The PNG button shows up at once.** The page waited for an asynchronous
+  block that only existed inside one particular host, so the button stayed
+  hidden in every other browser.
+- **Switching the language no longer counts as a new preview.** Changing the
+  language rebuilt the table through the generate button, which reported the
+  usage a second time. The rebuild and the report are separate now.
+- **Sending the email says what happened.** A desktop without a default mail
+  client opened nothing at all while the page claimed it had copied the
+  table. The manual panel now appears and the reason is shown.
+- **The page language and the window title follow the chosen language.**
+  Screen readers read the page in the right language now.
+- **The copy messages are translated.** Two of them were always in Chinese.
 
 ### v1.25
 
