@@ -11,11 +11,32 @@ Web tool for travel agents to prepare the new-member arrival email for The Grand
 - Download the table as a PNG image
 - Representative Code is saved in the browser after first use
 
-Current version: v1.26
+Current version: v1.27
 
 Single static file (`index.html`), no build step. Host with GitHub Pages.
 
 ## Changelog
+
+### v1.27
+
+- **An accidental refresh no longer throws the work away.** Filling in a few
+  guests takes a while. The form is now kept in `sessionStorage` and restored
+  when the page comes back, so a refresh keeps the names, the dates of birth
+  and the arrival date. It goes when the tab closes and never leaves the
+  browser.
+- **The preview table fits a phone.** The table had a fixed minimum width, so
+  on a narrow screen it could only be read by scrolling sideways. Below
+  640px each guest becomes a card with the column name next to the value.
+- **The guest row uses the width it needs.** The layout asked for four
+  columns but the row only had three children, so the birthday field was
+  squeezed. The extra column is gone and the name, the birthday and the
+  delete button now line up.
+- **The language is applied to one place.** Adding a group used to repeat the
+  label code. It is now a single function that can fill any part of the
+  page, which is what makes the draft restore work.
+- **The safe-area padding is on the body.** On a phone with a notch the top
+  of the page was hidden, because the padding was set on a selector that
+  cannot carry it.
 
 ### v1.26
 

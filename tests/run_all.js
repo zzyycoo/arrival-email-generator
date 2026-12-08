@@ -7,7 +7,7 @@
 const { execFileSync } = require("child_process");
 const path = require("path");
 
-const FILES = ["test_p0_security.js", "test_dob.js", "test_p2_ux.js"];
+const FILES = ["test_p0_security.js", "test_dob.js", "test_p2_ux.js", "test_v127.js"];
 let failed = 0;
 
 for (const f of FILES) {

@@ -22,7 +22,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
 input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .code{max-width:240px;margin-bottom:16px}
-.guest{display:grid;grid-template-columns:2fr 1.7fr .9fr auto;gap:10px;align-items:end;padding:12px 0 2px;border-top:1px solid var(--line)}
+.guest{display:grid;grid-template-columns:2fr 1.7fr auto;gap:10px;align-items:end;padding:12px 0 2px;border-top:1px solid var(--line)}
 .guest:first-of-type{border-top:0;padding-top:0}
 .dt{display:flex;gap:6px;align-items:flex-start}
 .dt>div{flex:1;min-width:0}
@@ -57,13 +57,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .meta{font-size:14px;margin-bottom:12px}
 .meta div{margin-bottom:2px}.meta b{color:var(--muted);font-weight:500;display:inline-block;min-width:64px}
 .paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:16px;overflow-x:auto}
-.paper table{border-collapse:collapse;width:100%;min-width:560px;font-family:Calibri,Arial,sans-serif;font-size:14px;color:#111}
+.paper table{border-collapse:collapse;width:100%;font-family:Calibri,Arial,sans-serif;font-size:14px;color:#111}
 .paper th,.paper td{border:1px solid #333;padding:8px 10px;text-align:center}
 .paper th{font-weight:700}.paper th i{display:block;font-weight:400}
 .note{font-size:13px;color:var(--muted);margin-top:10px}
 .hide{display:none}
 @media (max-width:700px){.guest{grid-template-columns:1fr 1fr}.guest>.n{grid-column:1/-1}.guest>.dt-wrap{grid-column:1/-1}.group>.shared{grid-template-columns:1fr 1fr}}
 .diagout{white-space:pre-line}
+/* Narrow screens: the preview table turns into one card per guest, so the
+   core output never needs a sideways scroll. */
+@media (max-width:640px){
+  .paper table,.paper table thead,.paper table tbody,.paper table tr,.paper table th,.paper table td{display:block;width:100%}
+  .paper table thead{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+  .paper table tr{border:1px solid #333;border-radius:8px;margin:0 0 10px;padding:6px 4px;background:var(--surface)}
+  .paper table td{border:0;border-bottom:1px solid #d5dcd9;padding:6px 8px;text-align:left;display:flex;justify-content:space-between;gap:12px}
+  .paper table tr td:last-child{border-bottom:0}
+  .paper table td::before{content:attr(data-label);font-weight:700;flex:0 0 auto;color:#1f5c4d}
+}
 </style>
 </head>
 <body>
@@ -73,7 +83,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button type="button" data-lang="en">EN</button>
   <button type="button" data-lang="vi">VI</button>
 </div>
-<h1>Arrival Email Generator<span class="ver" id="ver">v1.26</span></h1>
+<h1>Arrival Email Generator<span class="ver" id="ver">v1.27</span></h1>
 <p class="sub" data-i18n="sub"></p>
 
 <section class="panel hide" id="setup">
@@ -321,24 +331,25 @@ function t(key, vars){
 }
 
 // Apply the dictionary to every element carrying a data-i18n marker.
-function applyI18n(){
-  document.querySelectorAll("[data-i18n]").forEach(el => {
+function applyI18n(root){
+  const scope = root || document;
+  scope.querySelectorAll("[data-i18n]").forEach(el => {
     const v = t(el.dataset.i18n);
     if (v) el.textContent = v;
   });
-  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+  scope.querySelectorAll("[data-i18n-title]").forEach(el => {
     const v = t(el.dataset.i18nTitle);
     if (v) el.title = v;
   });
-  document.querySelectorAll("[data-i18n-aria]").forEach(el => {
+  scope.querySelectorAll("[data-i18n-aria]").forEach(el => {
     const v = t(el.dataset.i18nAria);
     if (v) el.setAttribute("aria-label", v);
   });
-  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+  scope.querySelectorAll("[data-i18n-ph]").forEach(el => {
     const v = t(el.dataset.i18nPh);
     if (v) el.placeholder = v;
   });
-  document.querySelectorAll("#langbar button").forEach(b => {
+  scope.querySelectorAll("#langbar button").forEach(b => {
     b.classList.toggle("on", b.dataset.lang === LANG);
   });
   // Screen readers pick the pronunciation from the document language, so it
@@ -347,7 +358,7 @@ function applyI18n(){
   document.documentElement.setAttribute("lang", LANG === "zh" ? "zh-CN" : LANG);
   document.title = t("pageTitle");
   // The date part unit labels live in the dynamically built rows.
-  document.querySelectorAll(".dt").forEach(g => {
+  scope.querySelectorAll(".dt").forEach(g => {
     const labels = g.querySelectorAll("small");
     const units = [t("unitDay"), t("unitMonth"), t("unitYear")];
     labels.forEach((s, i) => {
@@ -456,26 +467,7 @@ function addGroup(shared){
   rows.appendChild(g);
   renumber();
   // Fill in the labels for the language that is currently selected.
-  g.querySelectorAll("[data-i18n]").forEach(el => {
-    const v = t(el.dataset.i18n);
-    if (v) el.textContent = v;
-  });
-  g.querySelectorAll("[data-i18n-title]").forEach(el => {
-    const v = t(el.dataset.i18nTitle);
-    if (v) el.title = v;
-  });
-  g.querySelectorAll("[data-i18n-aria]").forEach(el => {
-    const v = t(el.dataset.i18nAria);
-    if (v) el.setAttribute("aria-label", v);
-  });
-  g.querySelectorAll("[data-i18n-ph]").forEach(el => {
-    const v = t(el.dataset.i18nPh);
-    if (v) el.placeholder = v;
-  });
-  g.querySelectorAll(".dt").forEach(dt => {
-    const units = [t("unitDay"), t("unitMonth"), t("unitYear")];
-    dt.querySelectorAll("small").forEach((s, i) => { s.textContent = units[i]; });
-  });
+  applyI18n(g);
   return g;
 }
 
@@ -510,7 +502,8 @@ function bindNameInput(input){
   });
 }
 
-function invalidate(){ $("send").disabled = true; }
+function invalidate(){
+  saveDraft(); $("send").disabled = true; }
 
 // ---- Usage reporting ----------------------------------------------------
 // Fire-and-forget: a failed call must never disturb the tool.
@@ -783,13 +776,14 @@ function collect(){
 
 function buildTable(code, guests){
   // The table header is fixed: English on top, Vietnamese underneath.
-  const th = (en, vi) => `<th style="border:1px solid #333;padding:8px 10px;text-align:center;font-weight:700">${en}<br><i style="font-weight:400">${vi}</i></th>`;
-  const td = t => `<td style="border:1px solid #333;padding:8px 10px;text-align:center">${t}</td>`;
+  const th = (en, vi, label) => `<th scope="col" style="border:1px solid #333;padding:8px 10px;text-align:center;font-weight:700">${en}<br><i style="font-weight:400">${vi}</i></th>`;
+  const td = (t, label) => `<td data-label="${label}" style="border:1px solid #333;padding:8px 10px;text-align:center">${t}</td>`;
   let h = `<table style="border-collapse:collapse;width:100%;font-family:Calibri,Arial,sans-serif;font-size:14px"><thead><tr>` +
     th("Representative Code","Mã Đại Diện") + th("Guest Name","Họ &amp; Tên Khách Hàng") +
     th("Date of Birth","Ngày tháng năm sinh") + th("Arrival Date/ Time","Ngày / Giờ đến") + `</tr></thead><tbody>`;
   guests.forEach(g => {
-    h += `<tr>${td(esc(code))}${td(esc(g.name))}${td(g.dob)}${td(g.ad + (g.at ? `<br>${g.at}` : ""))}</tr>`;
+    h += `<tr>${td(esc(code), "Representative Code")}${td(esc(g.name), "Guest Name")}` +
+      `${td(g.dob, "Date of Birth")}${td(g.ad + (g.at ? `<br>${g.at}` : ""), "Arrival Date/ Time")}</tr>`;
   });
   return h + `</tbody></table>`;
 }
@@ -844,12 +838,77 @@ $("gen").onclick = () => {
   reportUsage("generate", guests.length, new Set(guests.map(g => g.adShort)).size);
 };
 
+/* ---- Draft -------------------------------------------------------------
+   Filling in several guests takes a while, so an accidental refresh should
+   not throw the work away. The draft lives in sessionStorage, so it goes
+   when the tab closes and never leaves the browser.
+   ---------------------------------------------------------------------- */
+const DRAFT_KEY = "aeg_draft_v1";
+
+function saveDraft(){
+  try {
+    if (!rows || !rows.children.length) { sessionStorage.removeItem(DRAFT_KEY); return; }
+    const data = [...rows.children].map(g => ({
+      ad: g.querySelector(".ad") ? g.querySelector(".ad").value : "",
+      at: g.querySelector(".at") ? g.querySelector(".at").value : "",
+      guests: [...g.querySelectorAll(".guest")].map(r => {
+        const dd = r.querySelector(".dd"), mm = r.querySelector(".mm"), yy = r.querySelector(".yy");
+        return {
+          name: r.querySelector(".gn") ? r.querySelector(".gn").value : "",
+          dd: dd ? dd.value : "", mm: mm ? mm.value : "", yy: yy ? yy.value : "",
+        };
+      }),
+    }));
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+  } catch (e) { /* a full or disabled storage must not break the page */ }
+}
+
+function loadDraft(){
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data) || !data.length) return false;
+    // Rebuild the groups from the saved shape.
+    rows.innerHTML = "";
+    data.forEach(g => {
+      const grp = addGroup({ ad: g.ad, at: g.at });
+      const guestsBox = grp.querySelector(".guests");
+      const guests = g.guests || [];
+      // addGroup already made one row; make room for the rest.
+      for (let i = 1; i < guests.length; i++){
+        const btn = grp.querySelector("[data-addguest]");
+        if (btn) btn.click();
+      }
+      [...guestsBox.children].forEach((row, i) => {
+        const gv = guests[i];
+        if (!gv) return;
+        const gn = row.querySelector(".gn");
+        const dd = row.querySelector(".dd"), mm = row.querySelector(".mm"), yy = row.querySelector(".yy");
+        if (gn) gn.value = gv.name || "";
+        if (dd) dd.value = gv.dd || "";
+        if (mm) mm.value = gv.mm || "";
+        if (yy) yy.value = gv.yy || "";
+      });
+    });
+    renumber();
+    applyI18n();
+    return true;
+  } catch (e) { return false; }
+}
+
+function clearDraft(){
+  try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
+}
+
 const KEY = "htr_rep_code";
 function getCode(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
 function setCode(v){ try { localStorage.setItem(KEY, v); } catch (e) {} }
 function showApp(code){ $("rc").value = code; $("setup").classList.add("hide"); $("app").classList.remove("hide"); }
 const savedCode = getCode();
 if (savedCode) showApp(savedCode); else $("setup").classList.remove("hide");
+// Put back the guests that were still being typed when the page closed.
+loadDraft();
 $("saveCode").onclick = () => {
   const v = $("rc0").value.trim();
   if (!v) { $("rc0").focus(); return; }
@@ -1005,6 +1064,7 @@ $("send").onclick = async () => {
   btn.disabled = true;
   let copied = false;
   reportUsage("send", current.guests.length, new Set(current.guests.map(g => g.adShort)).size);
+  clearDraft();
   try {
     const blobH = new Blob([current.html], { type: "text/html" });
     const blobT = new Blob([buildTableText(current.guests)], { type: "text/plain" });
