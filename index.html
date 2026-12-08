@@ -6,12 +6,12 @@
 <title>Arrival Email Generator</title>
 <style>
 :root{--bg:#f3f5f4;--surface:#fff;--ink:#1d2a26;--muted:#62706b;--line:#d5dcd9;--accent:#1f5c4d;--accent-ink:#fff;--warn:#a3341f;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+box-sizing:border-box;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121917;--surface:#1b2420;--ink:#e6eeea;--muted:#92a39c;--line:#33423c;--accent:#5fb89f;--accent-ink:#0c1512;--warn:#ff9b86}}
 :root[data-theme="dark"]{--bg:#121917;--surface:#1b2420;--ink:#e6eeea;--muted:#92a39c;--line:#33423c;--accent:#5fb89f;--accent-ink:#0c1512;--warn:#ff9b86}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:22px;margin:0 0 4px;font-weight:650}
 .sub{color:var(--muted);margin:0 0 22px}
@@ -73,7 +73,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button type="button" data-lang="en">EN</button>
   <button type="button" data-lang="vi">VI</button>
 </div>
-<h1>Arrival Email Generator<span class="ver" id="ver">v1.25</span></h1>
+<h1>Arrival Email Generator<span class="ver" id="ver">v1.26</span></h1>
 <p class="sub" data-i18n="sub"></p>
 
 <section class="panel hide" id="setup">
@@ -139,6 +139,7 @@ let current = null;
 // Interface strings are translated; the guest data the user types is not.
 const I18N = {
   zh: {
+    pageTitle: "抵达欢迎邮件生成器 · Arrival Email Generator",
     sub: "填写客人信息，生成预览，再发送给前台。同行到达的客人请放同一组，只需填一次到达日期和时间。",
     setupTitle: "首次使用：设置 Representative Code",
     repCode: "Representative Code",
@@ -155,6 +156,8 @@ const I18N = {
     manualTitle: "手动发送",
     manualNote: "下面的客人信息已全选，复制后粘贴到邮件或微信发给前台。收件人：",
     openMail: "用邮件客户端打开",
+    copyAllOk: "已复制全部内容，可直接粘贴。",
+    copyAllFail: "自动复制失败，请长按或按 Ctrl+A 全选后复制。",
     copyAll: "复制全部",
     guestName: "Guest Name 客人姓名",
     dob: "Date of Birth 生日",
@@ -197,6 +200,7 @@ const I18N = {
     pngFail: "图片保存失败，请重试。"
   },
   en: {
+    pageTitle: "Arrival Email Generator",
     sub: "Fill in the guest details, preview the table, then send it to the front desk. Guests arriving together belong in the same group, so the arrival date and time are entered once.",
     setupTitle: "First use: set your Representative Code",
     repCode: "Representative Code",
@@ -213,6 +217,8 @@ const I18N = {
     manualTitle: "Send manually",
     manualNote: "The guest details below are selected. Copy them into an email or WeChat message to the front desk. To:",
     openMail: "Open in mail app",
+    copyAllOk: "Everything copied. You can paste it now.",
+    copyAllFail: "Automatic copy failed. Press and hold, or select all with Ctrl+A and copy.",
     copyAll: "Copy all",
     guestName: "Guest Name",
     dob: "Date of Birth",
@@ -249,6 +255,7 @@ const I18N = {
     pngFail: "The image could not be saved, please try again."
   },
   vi: {
+    pageTitle: "Trình tạo email chào mừng khách đến · Arrival Email Generator",
     sub: "Điền thông tin khách, xem trước bảng rồi gửi cho lễ tân. Khách đến cùng nhau nên để chung một nhóm, chỉ cần nhập ngày và giờ đến một lần.",
     setupTitle: "Lần đầu: đặt Mã Đại Diện",
     repCode: "Mã Đại Diện",
@@ -265,6 +272,8 @@ const I18N = {
     manualTitle: "Gửi thủ công",
     manualNote: "Thông tin khách bên dưới đã được chọn. Copy rồi dán vào email hoặc tin nhắn WeChat gửi lễ tân. Người nhận:",
     openMail: "Mở bằng ứng dụng email",
+    copyAllOk: "Đã sao chép toàn bộ, bạn có thể dán ngay.",
+    copyAllFail: "Sao chép tự động thất bại. Nhấn giữ, hoặc chọn tất cả bằng Ctrl+A rồi sao chép.",
     copyAll: "Copy tất cả",
     guestName: "Họ & Tên Khách Hàng",
     dob: "Ngày tháng năm sinh",
@@ -332,6 +341,11 @@ function applyI18n(){
   document.querySelectorAll("#langbar button").forEach(b => {
     b.classList.toggle("on", b.dataset.lang === LANG);
   });
+  // Screen readers pick the pronunciation from the document language, so it
+  // has to follow the chosen language. The title does too, otherwise the
+  // browser tab and the window title stay in the previous language.
+  document.documentElement.setAttribute("lang", LANG === "zh" ? "zh-CN" : LANG);
+  document.title = t("pageTitle");
   // The date part unit labels live in the dynamically built rows.
   document.querySelectorAll(".dt").forEach(g => {
     const labels = g.querySelectorAll("small");
@@ -350,7 +364,9 @@ $("langbar").querySelectorAll("button").forEach(b => {
     applyI18n();
     invalidate();
     // Rebuild the preview so the table headers follow the new language.
-    if (current) { $("gen").click(); }
+    // renderPreview() does not report usage, so switching the language
+    // cannot inflate the "generate" counter.
+    if (current) { renderPreview(); }
   };
 });
 
@@ -676,9 +692,11 @@ function validateDateGroup(group){
     msg = t("errYearRange", {min: MIN_YEAR, max: MAX_YEAR, y});
   } else if (d < 1 || d > daysInMonth(y, m)){
     msg = t("errDayRange", {y, m, d: daysInMonth(y, m), d2: d});
-  } else if (d > TODAY.getDate() && m === TODAY.getMonth() + 1 && y === TODAY.getFullYear()){
+  } else if (y === TODAY.getFullYear() && m === TODAY.getMonth() + 1 && d === TODAY.getDate()){
     msg = t("errDobToday");
-  } else if (y > TODAY.getFullYear()){
+  } else if (y > TODAY.getFullYear()
+    || (y === TODAY.getFullYear() && m > TODAY.getMonth() + 1)
+    || (y === TODAY.getFullYear() && m === TODAY.getMonth() + 1 && d > TODAY.getDate())){
     msg = t("errDobFuture");
   }
 
@@ -788,13 +806,13 @@ function buildTableText(guests){
   return guests.map(g => `${g.name} | ${g.dob} | ${g.ad}${g.at ? " " + g.at : ""}`).join("\n");
 }
 
-$("gen").onclick = () => {
+function renderPreview(){
   const { code, guests, errors } = collect();
   if (errors.length){
     $("err").innerHTML = errors.map(e => `• ${esc(e)}`).join("<br>");
     $("pv").classList.add("hide");
     invalidate();
-    return;
+    return null;
   }
   $("err").textContent = "";
   // Subject uses the short form, e.g. "13-Nov". With several arrival dates,
@@ -805,13 +823,25 @@ $("gen").onclick = () => {
   const subject = `${code}${firstName ? " " + firstName : ""} ${t("subjNewMember")} ${shortDates.join(", ")}`;
   const html = buildTable(code, guests);
   current = { code, guests, subject, html, text: buildBody() };
-  reportUsage("generate", guests.length, new Set(guests.map(g => g.adShort)).size);
   $("to").textContent = TO;
   $("subj").textContent = subject;
   $("paper").innerHTML = html;
   $("pv").classList.remove("hide");
   $("send").disabled = false;
   $("pv").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  return { code, guests };
+}
+
+$("gen").onclick = () => {
+  const { code, guests, errors } = collect();
+  if (errors.length){
+    $("err").innerHTML = errors.map(e => `• ${esc(e)}`).join("<br>");
+    $("pv").classList.add("hide");
+    invalidate();
+    return;
+  }
+  renderPreview();
+  reportUsage("generate", guests.length, new Set(guests.map(g => g.adShort)).size);
 };
 
 const KEY = "htr_rep_code";
@@ -829,29 +859,75 @@ $("rc").addEventListener("change", () => { const v = $("rc").value.trim(); if (v
 
 let dl = null;
 // Some hosts expose a downloads API; plain browsers fall back to the anchor download below.
-(async () => { try { dl = (window.claude && typeof window.claude.use === "function") ? await window.claude.use("downloads") : null; } catch (e) { dl = null; } $("png").classList.remove("hide"); })();
+$("png").classList.remove("hide");
+
+// Measure every column instead of trusting a fixed table. Vietnamese names
+// and the two line headers both overflow a hard coded width and then spill
+// into the neighbouring column.
+function measureCols(x, heads, minCols, code, guests){
+  const F = "Calibri, Arial, sans-serif";
+  const pad = 18;
+  const cols = minCols.slice();
+  // headers
+  x.font = `bold 14px ${F}`;
+  heads.forEach((h, i) => {
+    const w = Math.max(x.measureText(h[0]).width, x.measureText(h[1]).width);
+    cols[i] = Math.max(cols[i], Math.ceil(w) + pad);
+  });
+  // body rows
+  x.font = `14px ${F}`;
+  guests.forEach(g => {
+    const cells = [
+      String(code || ""),
+      String(g.name || ""),
+      g.dob || "",
+      [g.ad, g.at].filter(Boolean).join(" "),
+    ];
+    cells.forEach((c, i) => {
+      const w = x.measureText(c).width;
+      cols[i] = Math.max(cols[i], Math.ceil(w) + pad);
+    });
+  });
+  return cols;
+}
+
+// Keep a long value inside its own cell.
+function fitText(ctx, text, maxWidth){
+  const s = String(text == null ? "" : text);
+  if (ctx.measureText(s).width <= maxWidth) return s;
+  let out = s;
+  while (out.length > 1 && ctx.measureText(out + "…").width > maxWidth){
+    out = out.slice(0, -1);
+  }
+  return out + "…";
+}
 
 function tablePNG(code, guests){
-  const S = 2, cols = [170, 220, 170, 190], W = cols.reduce((a,b) => a + b, 0);
+  const S = 2;
+  const MINCOLS = [150, 200, 150, 170];
   const heads = [["Representative Code","Mã Đại Diện"],["Guest Name","Họ & Tên Khách Hàng"],["Date of Birth","Ngày tháng năm sinh"],["Arrival Date/ Time","Ngày / Giờ đến"]];
   const hasTime = guests.some(g => g.at), headH = 58, rowH = hasTime ? 54 : 38;
   const c = document.createElement("canvas");
+  const x = c.getContext("2d");
+  // Measure first, then size the canvas to the measured columns.
+  const cols = measureCols(x, heads, MINCOLS, code, guests);
+  const W = cols.reduce((a,b) => a + b, 0);
   c.width = W * S; c.height = (headH + rowH * guests.length) * S;
-  const x = c.getContext("2d"); x.scale(S, S);
+  x.scale(S, S);
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, c.height / S);
   x.strokeStyle = "#333"; x.lineWidth = 1; x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle";
   const F = "Calibri, Arial, sans-serif";
   let px = 0;
   cols.forEach((w, i) => {
-    x.font = `bold 14px ${F}`; x.fillText(heads[i][0], px + w/2, 20);
+    x.font = `bold 14px ${F}`; x.fillText(fitText(x, heads[i][0], w - 12), px + w/2, 20);
     if (heads[i][1] !== heads[i][0]){
-      x.font = `italic 14px ${F}`; x.fillText(heads[i][1], px + w/2, 40);
+      x.font = `italic 14px ${F}`; x.fillText(fitText(x, heads[i][1], w - 12), px + w/2, 40);
     }
     guests.forEach((g, r) => {
       const cy = headH + r * rowH + rowH / 2;
       x.font = `14px ${F}`;
       const vals = [[code],[g.name],[g.dob],[g.ad, g.at].filter(Boolean)][i];
-      vals.forEach((v, k) => x.fillText(v, px + w/2, cy + (k - (vals.length - 1) / 2) * 18));
+      vals.forEach((v, k) => x.fillText(fitText(x, v, w - 12), px + w/2, cy + (k - (vals.length - 1) / 2) * 18));
     });
     px += w;
   });
@@ -893,9 +969,9 @@ $("copyAgain").onclick = async () => {
   ta.setSelectionRange(0, ta.value.length);
   try {
     await navigator.clipboard.writeText(ta.value);
-    $("err").textContent = "已复制全部内容，可直接粘贴。";
+    $("err").textContent = t("copyAllOk");
   } catch (e) {
-    $("err").textContent = "自动复制失败，请长按或按 Ctrl+A 全选后复制。";
+    $("err").textContent = t("copyAllFail");
   }
 };
 
@@ -949,9 +1025,20 @@ $("send").onclick = async () => {
 
   const url = `mailto:${TO}?subject=${encodeURIComponent(current.subject)}&body=${encodeURIComponent(current.text)}`;
   // No target=_blank: in-app browsers and mobile Chrome drop mailto: links that open a new tab.
-  window.location.href = url;
+  // A desktop without a default mail client opens no window at all, so the
+  // manual panel is always prepared and the user is told what happened.
+  let opened = false;
+  try {
+    window.location.href = url;
+    opened = true;
+  } catch (e) {
+    opened = false;
+  }
   btn.disabled = false;
-  if (!copied) showManualPanel();
+  if (!copied || !opened) showManualPanel();
+  if (!opened) {
+    $("err").textContent = copied ? t("noMailApp") : t("noMailAppNoCopy");
+  }
 };
 </script>
 </body>
