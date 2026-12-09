@@ -30,8 +30,10 @@
 
   /* project cards */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-  .proj{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column}
+  .proj{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;
+    text-decoration:none;color:inherit;cursor:pointer}
   .proj:hover{border-color:#c9d2de;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .proj:focus-visible{outline:2px solid #2f6feb;outline-offset:2px}
   .proj h3{margin:0 0 4px;font-size:16px;line-height:1.4}
   .proj .zh{color:var(--muted);font-size:13px;margin-bottom:8px}
   .proj p{margin:0 0 12px;font-size:13px;color:#4a5158;flex:1}
@@ -57,6 +59,15 @@
   a{color:var(--accent)}
   .empty{text-align:center;padding:50px 20px;color:var(--muted)}
   .muted{color:var(--muted)}
+  /* Loading, empty and failed are three different situations and each one
+     has to say so. A blank grid looks like a broken page. */
+  .state{text-align:center;padding:46px 20px;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:12px}
+  .state-msg{color:var(--ink);font-size:14px}
+  .state .btn{padding:7px 16px;font-size:13px;cursor:pointer}
+  .spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);
+    border-top-color:#2f6feb;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
 
   /* pager */
   .pager{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:22px}
@@ -201,6 +212,31 @@ async function api(path){
   return res.json();
 }
 
+// The list has three states besides the normal one: loading, empty and
+// failed. Each one says what happened instead of showing a blank area.
+function setListState(state, message){
+  const grid = $("grid");
+  if (!grid) return;
+  if (state === "loading"){
+    grid.innerHTML = `<div class="state" style="grid-column:1/-1">
+      <div class="spinner" aria-hidden="true"></div>
+      <div>加载中… · Loading…</div></div>`;
+    return;
+  }
+  if (state === "error"){
+    grid.innerHTML = `<div class="state" style="grid-column:1/-1">
+      <div class="state-msg">${esc(message || "加载失败")}</div>
+      <button class="btn" id="retryBtn" type="button">重试 · Retry</button></div>`;
+    const b = $("retryBtn");
+    if (b) b.onclick = () => loadList();
+    return;
+  }
+  if (state === "empty"){
+    grid.innerHTML = `<div class="state" style="grid-column:1/-1">
+      <div class="state-msg">没有匹配的项目 · No matching projects</div></div>`;
+  }
+}
+
 async function loadList(){
   const p = new URLSearchParams();
   p.set("page", page);
@@ -210,7 +246,18 @@ async function loadList(){
   if ($("fRegion").value) p.set("region", $("fRegion").value);
   if ($("fEffort").value) p.set("effort", $("fEffort").value);
 
-  const d = await api("/api/projects?" + p.toString());
+  // Say that something is happening. Without this the page looks broken
+  // while the request is on its way.
+  setListState("loading");
+  let d;
+  try {
+    d = await api("/api/projects?" + p.toString());
+  } catch (e) {
+    setListState("error", e && e.message === "unauthorized"
+      ? "密码错误 · Wrong password"
+      : "加载失败，请重试 · Could not load, please retry");
+    return;
+  }
 
   // category chips with counts
   const cats = d.facets.category || [];
@@ -223,13 +270,13 @@ async function loadList(){
 
   const grid = $("grid");
   if (!d.projects.length){
-    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">没有匹配的项目 · No matching projects</div>`;
+    setListState("empty");
   } else {
     grid.innerHTML = d.projects.map(p => {
       const stars = p.rating ? "★".repeat(p.rating) + "☆".repeat(5 - p.rating) : "";
       const money = p.income ? `<span class="tag money">${esc(p.income)}</span>` : "";
       const status = p.status === "new" ? `<span class="new-badge">待筛选</span>` : "";
-      return `<div class="proj" data-slug="${esc(p.slug)}">
+      return `<a class="proj" href="#${esc(p.slug)}" data-slug="${esc(p.slug)}">
         <h3>${esc(p.title)}</h3>
         ${p.title_zh ? `<div class="zh">${esc(p.title_zh)}</div>` : ""}
         <div class="tags">
@@ -245,10 +292,16 @@ async function loadList(){
           ${p.first_order_days ? `<span>首单 <b>${p.first_order_days} 天</b></span>` : ""}
           ${p.platform ? `<span>平台 <b>${esc(p.platform)}</b></span>` : ""}
         </div>
-      </div>`;
+      </a>`;
     }).join("");
     grid.querySelectorAll(".proj").forEach(el => {
-      el.onclick = () => openProject(el.dataset.slug);
+      // The card is a link now, so the browser handles Enter and the focus
+      // ring. The click handler only keeps the url out of the address bar
+      // for the moment before the detail view takes over.
+      el.addEventListener("click", e => {
+        e.preventDefault();
+        openProject(el.dataset.slug);
+      });
     });
   }
 
@@ -258,8 +311,56 @@ async function loadList(){
   $("next").disabled = d.page >= d.pages;
 }
 
-async function openProject(slug){
-  const d = await api("/api/project/" + encodeURIComponent(slug));
+// The detail view lives at #<slug>. That gives the browser back and forward
+// buttons, a link that can be shared, and a page that survives a refresh.
+function showDetail(){
+  $("main").style.display = "none";
+  $("detail").classList.add("on");
+  window.scrollTo(0, 0);
+}
+
+function showList(){
+  $("detail").classList.remove("on");
+  $("main").style.display = "block";
+}
+
+// Remember which project is open so the back button can return to it.
+let currentSlug = null;
+
+function pushSlug(slug){
+  currentSlug = slug;
+  const hash = "#" + encodeURIComponent(slug);
+  if (location.hash !== hash){
+    history.pushState({ slug }, "", hash);
+  }
+  // The title is set again with the real project name once it has loaded.
+  // Until then it stays on the list title rather than showing a raw slug.
+  document.title = "AI 副业项目库 · AI Side Project Library";
+}
+
+async function openProject(slug, fromHistory){
+  if (!fromHistory) pushSlug(slug);
+  else currentSlug = slug;
+  let d;
+  try {
+    d = await api("/api/project/" + encodeURIComponent(slug));
+  } catch (e) {
+    // The detail view has nothing to show, so say so instead of leaving a
+    // blank page behind.
+    $("dTitle").textContent = "加载失败 · Could not load this project";
+    $("dZh").textContent = "";
+    $("dZh").style.display = "none";
+    $("dStars").textContent = "";
+    $("dTags").innerHTML = "";
+    $("dKv").innerHTML = "";
+    $("dBody").textContent = e && e.message === "unauthorized"
+      ? "密码错误 · Wrong password"
+      : "请稍后重试 · Please try again";
+    $("dLink").innerHTML = "";
+    $("dNotes").textContent = "";
+    showDetail();
+    return;
+  }
   const p = d.project;
   $("dTitle").textContent = p.title;
   $("dStars").textContent = p.rating ? "★".repeat(p.rating) + "☆".repeat(5 - p.rating) : "";
@@ -289,15 +390,40 @@ async function openProject(slug){
   $("dLink").innerHTML = link ? `链接 · Link: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a>` : "";
   $("dNotes").textContent = p.notes || "";
 
-  $("main").style.display = "none";
-  $("detail").classList.add("on");
-  window.scrollTo(0, 0);
+  showDetail();
+  document.title = `${p.title} · AI 副业项目库`;
 }
 
+// The back button goes back in the history, so the browser's own forward
+// button still works and the list comes back the way it was.
 $("back").onclick = () => {
-  $("detail").classList.remove("on");
-  $("main").style.display = "block";
+  if (history.length > 1 && currentSlug){
+    history.back();
+  } else {
+    showList();
+    pushSlug("");
+  }
 };
+
+// The back and forward buttons of the browser drive the same two views.
+window.addEventListener("popstate", e => {
+  const slug = (e.state && e.state.slug) || "";
+  if (slug){
+    openProject(slug, true);
+  } else {
+    showList();
+    currentSlug = null;
+    document.title = "AI 副业项目库 · AI Side Project Library";
+  }
+});
+
+// A link that points straight at a project opens it on load.
+window.addEventListener("hashchange", () => {
+  const slug = decodeURIComponent(location.hash.replace(/^#/, ""));
+  if (slug && slug !== currentSlug){
+    openProject(slug, false);
+  }
+});
 
 $("prev").onclick = () => { if (page > 1){ page--; loadList(); } };
 $("next").onclick = () => { page++; loadList(); };
@@ -415,6 +541,9 @@ $("clearNew").onclick = async () => {
 };
 
 loadList();
+// Open the list, or the project the link points at.
+const startSlug = decodeURIComponent(location.hash.replace(/^#/, ""));
+if (startSlug) openProject(startSlug, false);
 </script>
 </body>
 </html>

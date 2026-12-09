@@ -11,11 +11,42 @@ Web tool for travel agents to prepare the new-member arrival email for The Grand
 - Download the table as a PNG image
 - Representative Code is saved in the browser after first use
 
-Current version: v1.28
+Current version: v1.29
 
 Single static file (`index.html`), no build step. Host with GitHub Pages.
 
 ## Changelog
+
+### v1.29
+
+- **The message about a wrong field sits under that field.** The complaint
+  about the month used to be written into the box labelled "day", so it
+  appeared under the wrong box, and a long English or Vietnamese sentence
+  was squeezed into a narrow column. Each guest row now has its own error
+  line under it.
+- **A field that is missing is marked.** Only the date of birth was marked
+  before. Now the name, the date and the birthday all get a red border, and
+  the message names the field.
+- **The page takes you to the first mistake.** Pressing generate scrolls to
+  the first field that is wrong and puts the cursor in it, so the message
+  on screen is the one under your eyes.
+- **A success is not shown in red.** "Copied" used to be written into the
+  same red box as the warnings. It now appears in a short green bar at the
+  bottom that fades away by itself, and the red box keeps its meaning.
+- **The preview says when it is out of date.** Editing the form used to
+  leave the old table on screen looking current, while the send button was
+  greyed out. A note now appears over the table with a button to build it
+  again, and the table is dimmed.
+- **The project library says what is happening.** Loading showed nothing
+  and a failed request left a blank area or the cards from last time. It
+  now says it is loading, says when there is nothing to show, and offers a
+  retry button when the request fails.
+- **A project card can be reached with the keyboard.** The cards were
+  plain boxes that only reacted to a mouse. They are links now, so the tab
+  key reaches them and a focus ring shows where you are.
+- **The back button works.** Opening a project pushed a history entry, so
+  the browser's back button returns to the list, the forward button works
+  again, and a link to a project can be shared and reloaded.
 
 ### v1.28
 

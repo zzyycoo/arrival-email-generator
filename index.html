@@ -31,6 +31,13 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline
 .dt small{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.2}
 .dt.bad input{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--bg))}
 .dt.bad small{color:var(--warn)}
+/* A missing or wrong field gets a marked border, and the message sits on its
+   own line under the row. The message used to be written into the "day"
+   label, which put a complaint about the month under the day box and
+   squeezed a long English or Vietnamese sentence into a narrow column. */
+.guest input.bad{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--bg))}
+.grow-err{display:none;grid-column:1/-1;font-size:12px;color:var(--warn);line-height:1.45;padding:2px 0 4px}
+.grow-err.on{display:block}
 .hint{font-size:12px;color:var(--warn);margin-top:6px;display:none}
 .hint.on{display:block}
 .group{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:0 14px 10px;margin-bottom:12px;position:relative}
@@ -54,6 +61,25 @@ button.btn{font:inherit;font-weight:600;border-radius:7px;padding:9px 18px;curso
 button.primary{background:var(--accent);color:var(--accent-ink)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .err{color:var(--warn);min-height:20px;margin-top:10px;font-size:14px}
+/* A success message is not a warning. It gets its own short lived bar in
+   the accent colour, so a red box never means "that worked". */
+/* The preview still shows the last generated table, but the form has moved
+   on. Say so, instead of letting the old table pass for the current data. */
+.stale{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin:0 0 12px;padding:9px 13px;border-radius:8px;font-size:13px;
+  background:color-mix(in srgb,var(--warn) 10%,var(--bg));
+  border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));
+  color:var(--ink)}
+.stale.hide{display:none}
+.stale span{flex:1 1 200px}
+.stale .btn{padding:5px 12px;font-size:13px}
+.paper.dim{opacity:.55}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:50;
+  max-width:min(92vw,460px);padding:11px 18px;border-radius:10px;
+  background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600;
+  box-shadow:0 8px 26px rgba(0,0,0,.22);opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .meta{font-size:14px;margin-bottom:12px}
 .meta div{margin-bottom:2px}.meta b{color:var(--muted);font-weight:500;display:inline-block;min-width:64px}
 .paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:16px;overflow-x:auto}
@@ -83,7 +109,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button type="button" data-lang="en">EN</button>
   <button type="button" data-lang="vi">VI</button>
 </div>
-<h1>Arrival Email Generator<span class="ver" id="ver">v1.28</span></h1>
+<h1>Arrival Email Generator<span class="ver" id="ver">v1.29</span></h1>
 <p class="sub" data-i18n="sub"></p>
 
 <section class="panel hide" id="setup">
@@ -115,11 +141,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button class="btn" id="send" type="button" disabled data-i18n="send"></button>
 </div>
 <div class="err" id="err" role="alert"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <section class="panel hide" id="pv">
   <div class="meta">
     <div><b data-i18n="toLabel"></b> <span id="to"></span></div>
     <div><b data-i18n="subjectLabel"></b> <span id="subj"></span></div>
+  </div>
+  <div class="stale hide" id="stale" role="status">
+    <span data-i18n="staleNote"></span>
+    <button class="btn" type="button" id="staleRegen" data-i18n="generate"></button>
   </div>
   <div class="paper" id="paper"></div>
   <div class="actions"><button class="btn hide" id="png" type="button" data-i18n="png"></button></div>
@@ -162,6 +193,7 @@ const I18N = {
     toLabel: "收件人",
     subjectLabel: "主题",
     png: "下载表格图片 (PNG)",
+    staleNote: "内容已修改，请重新生成预览。",
     previewNote: "点“发送邮件”时，表格会自动复制到剪贴板，邮件客户端打开后直接在正文里按 Ctrl+V / ⌘V 粘贴即可。想要带边框的表格，可以点“下载表格图片”，把图片拖进邮件正文或作为附件。",
     manualTitle: "手动发送",
     manualNote: "下面的客人信息已全选，复制后粘贴到邮件或微信发给前台。收件人：",
@@ -223,6 +255,7 @@ const I18N = {
     toLabel: "To",
     subjectLabel: "Subject",
     png: "Download table image (PNG)",
+    staleNote: "The content changed. Generate the preview again.",
     previewNote: "When you click \"Send email\" the table is copied to the clipboard. Paste it into the message body with Ctrl+V / ⌘V once the mail app opens. For a bordered table, download the PNG and drag it into the message or attach it.",
     manualTitle: "Send manually",
     manualNote: "The guest details below are selected. Copy them into an email or WeChat message to the front desk. To:",
@@ -278,6 +311,7 @@ const I18N = {
     toLabel: "Người nhận",
     subjectLabel: "Tiêu đề",
     png: "Tải ảnh bảng (PNG)",
+    staleNote: "Nội dung đã thay đổi, hãy tạo lại bản xem trước.",
     previewNote: "Khi bấm \"Gửi email\", bảng được sao chép vào bộ nhớ tạm. Mở ứng dụng email rồi dán vào nội dung bằng Ctrl+V / ⌘V. Muốn bảng có đường viền, hãy tải ảnh PNG rồi kéo vào email hoặc đính kèm.",
     manualTitle: "Gửi thủ công",
     manualNote: "Thông tin khách bên dưới đã được chọn. Copy rồi dán vào email hoặc tin nhắn WeChat gửi lễ tân. Người nhận:",
@@ -410,7 +444,8 @@ function guestRowHTML(){
         <div><input class="yy" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="YYYY" data-i18n-ph="phDobYear" data-i18n-aria="ariaDobYear"><small>年</small></div>
       </div>
     </div>
-    <div><button class="rm" type="button" data-i18n-title="delGuest" data-i18n-aria="delGuest" title="删除这位客人" aria-label="删除这位客人">×</button></div>`;
+    <div><button class="rm" type="button" data-i18n-title="delGuest" data-i18n-aria="delGuest" title="删除这位客人" aria-label="删除这位客人">×</button></div>
+    <div class="grow-err" role="alert"></div>`;
 }
 
 function addGroup(shared){
@@ -507,7 +542,29 @@ function bindNameInput(input){
 }
 
 function invalidate(){
-  saveDraft(); $("send").disabled = true; }
+  saveDraft(); $("send").disabled = true;
+  // The table on screen is the one from the last generate. The form has
+  // moved on since then, so mark the preview as out of date.
+  markStale();
+}
+
+// Show the "the form changed, regenerate" note over a preview that no
+// longer matches the form.
+function markStale(){
+  const pv = $("pv");
+  if (!pv || pv.classList.contains("hide")) return;
+  const stale = $("stale");
+  if (stale) stale.classList.remove("hide");
+  const paper = $("paper");
+  if (paper) paper.classList.add("dim");
+}
+
+function clearStale(){
+  const stale = $("stale");
+  if (stale) stale.classList.add("hide");
+  const paper = $("paper");
+  if (paper) paper.classList.remove("dim");
+}
 
 // ---- Usage reporting ----------------------------------------------------
 // Fire-and-forget: a failed call must never disturb the tool.
@@ -699,9 +756,11 @@ function validateDateGroup(group){
 
   const bad = !!msg;
   group.classList.toggle("bad", bad);
+  // The unit labels keep saying what they say. The complaint about the month
+  // no longer overwrites the word "day".
   const labels = group.querySelectorAll("small");
   const units = [t("unitDay"), t("unitMonth"), t("unitYear")];
-  labels.forEach((s, i) => { s.textContent = bad && i === 0 ? msg : units[i]; });
+  labels.forEach((s, i) => { s.textContent = units[i]; });
   return { ok: !bad, msg, d, m, y, raw: { d: ds, m: ms, y: ys } };
 }
 
@@ -745,13 +804,44 @@ function fmtDateShort(d, m){
   return `${String(d).padStart(2,"0")}-${MONTHS[m - 1]}`;
 }
 
+// ---- Field level errors -------------------------------------------------
+// Every message belongs next to the field it is about. A row can have more
+// than one problem, so the row keeps a list and shows them together.
+function clearFieldErrors(){
+  document.querySelectorAll(".guest").forEach(r => {
+    const box = r.querySelector(".grow-err");
+    if (box){ box.textContent = ""; box.classList.remove("on"); }
+    r.querySelectorAll("input.bad").forEach(i => i.classList.remove("bad"));
+  });
+  document.querySelectorAll(".shared .ad").forEach(i => i.classList.remove("bad"));
+}
+
+// Add a message to one guest row and mark the field it belongs to.
+function addRowError(row, msg, field){
+  const box = row.querySelector(".grow-err");
+  if (box){
+    box.textContent = box.textContent ? `${box.textContent} ${msg}` : msg;
+    box.classList.add("on");
+  }
+  if (field) field.classList.add("bad");
+}
+
+// Mark a field as missing and record the message on its row.
+function markMissing(row, field, msg){
+  field.classList.add("bad");
+  addRowError(row, msg, field);
+}
+
 function collect(){
   const code = $("rc").value.trim();
   const errors = [];
   const guests = [];
+  clearFieldErrors();
+  let firstBad = null;
   [...rows.children].forEach((grp, gi) => {
     const groupNo = gi + 1;
-    const adRaw = grp.querySelector(".ad").value;
+    const adEl = grp.querySelector(".ad");
+    const adRaw = adEl.value;
     const at = grp.querySelector(".at").value;
     const groupRows = [...grp.querySelectorAll(".guest")];
     groupRows.forEach((r, ri) => {
@@ -759,10 +849,28 @@ function collect(){
         ? t("errGroupGuest", {n: groupNo, g: ri + 1})
         : t("errGroup", {n: groupNo});
       const dob = validateDateGroup(r.querySelector(".dob-dt"));
-      const name = r.querySelector(".gn").value.trim();
-      if (!name) errors.push(`${who}: ${t("errNoName")}`);
-      if (!dob.ok) errors.push(`${who} · ${t("errDobLabel")}: ${dob.msg}`);
-      if (!adRaw) errors.push(`${who} · ${t("errArrivalLabel")}: ${t("errNoArrival")}`);
+      const nameEl = r.querySelector(".gn");
+      const name = nameEl.value.trim();
+      if (!name){
+        errors.push(`${who}: ${t("errNoName")}`);
+        markMissing(r, nameEl, t("errNoName"));
+        if (!firstBad) firstBad = nameEl;
+      }
+      if (!dob.ok){
+        errors.push(`${who} · ${t("errDobLabel")}: ${dob.msg}`);
+        // The message goes on the row, not into the day label.
+        addRowError(r, dob.msg);
+        if (!firstBad) firstBad = r.querySelector(".dd");
+      }
+      if (!adRaw){
+        errors.push(`${who} · ${t("errArrivalLabel")}: ${t("errNoArrival")}`);
+        // The date belongs to the group, so the message goes on the first row
+        // of that group and the group field is marked.
+        const grpEl = grp.querySelector(".guest");
+        if (grpEl) addRowError(grpEl, t("errArrivalLabel") + ": " + t("errNoArrival"));
+        adEl.classList.add("bad");
+        if (!firstBad) firstBad = adEl;
+      }
       // Keep the raw yyyy-mm-dd so the subject can be built with a short date.
       const adParts = adRaw ? adRaw.split("-").map(Number) : null;
       guests.push({
@@ -775,7 +883,7 @@ function collect(){
     });
   });
   if (!code) errors.push(t("errNoCode"));
-  return { code, guests, errors };
+  return { code, guests, errors, firstBad };
 }
 
 function buildTable(code, guests){
@@ -825,21 +933,35 @@ function renderPreview(){
   $("subj").textContent = subject;
   $("paper").innerHTML = html;
   $("pv").classList.remove("hide");
+  clearStale();
   $("send").disabled = false;
   $("pv").scrollIntoView({ behavior: "smooth", block: "nearest" });
   return { code, guests };
 }
 
 $("gen").onclick = () => {
-  const { code, guests, errors } = collect();
+  const { code, guests, errors, firstBad } = collect();
   if (errors.length){
     $("err").innerHTML = errors.map(e => `• ${esc(e)}`).join("<br>");
     $("pv").classList.add("hide");
     invalidate();
+    // Take the user to the first field that is wrong, so the message on the
+    // screen is the one under their eyes.
+    if (firstBad){
+      try { firstBad.focus({ preventScroll: true }); } catch (e) { firstBad.focus(); }
+      firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
     return;
   }
   renderPreview();
   reportUsage("generate", guests.length, new Set(guests.map(g => g.adShort)).size);
+};
+
+// The note over the preview carries its own regenerate button, so the user
+// does not have to scroll back up to the top of the form.
+$("staleRegen").onclick = () => {
+  $("gen").click();
+  $("staleRegen").blur();
 };
 
 /* ---- Draft -------------------------------------------------------------
@@ -1025,6 +1147,18 @@ $("png").onclick = async () => {
   }
 };
 
+// A short lived confirmation. It is not an error, so it does not use the
+// red warning area, and it goes away on its own.
+let toastTimer = null;
+function showToast(msg){
+  const el = $("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 2600);
+}
+
 $("copyAgain").onclick = async () => {
   const ta = $("manualBody");
   ta.focus();
@@ -1032,7 +1166,7 @@ $("copyAgain").onclick = async () => {
   ta.setSelectionRange(0, ta.value.length);
   try {
     await navigator.clipboard.writeText(ta.value);
-    $("err").textContent = t("copyAllOk");
+    showToast(t("copyAllOk"));
   } catch (e) {
     $("err").textContent = t("copyAllFail");
   }
@@ -1102,6 +1236,10 @@ $("send").onclick = async () => {
   if (!copied || !opened) showManualPanel();
   if (!opened) {
     $("err").textContent = copied ? t("noMailApp") : t("noMailAppNoCopy");
+  } else if (copied) {
+    // The mail app opened and the table is on the clipboard: that worked, so
+    // it is a confirmation and not a warning.
+    showToast(t("copyAllOk"));
   }
 };
 </script>

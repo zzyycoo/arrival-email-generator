@@ -164,8 +164,16 @@ function makeDom(withStorage) {
   await new Promise((r) => setTimeout(r, 400));
   const childCount = w3.eval(`document.querySelector('.guest').children.length`);
   const childClasses = w3.eval(`JSON.stringify([...document.querySelector('.guest').children].map(e => e.className))`);
-  check("每行子元素也是 3 个", childCount === 3, `${childCount} 个子元素: ${childClasses}`);
-  check("列数与子元素数一致", declaredCols === childCount, `${declaredCols} vs ${childCount}`);
+  // Three fields plus the error line. The error line is not a grid column:
+  // it spans the whole row, so it does not change the column count.
+  const errSpan = w3.eval(`(() => {
+    const e = document.querySelector('.guest .grow-err');
+    if (!e) return null;
+    return getComputedStyle(e).gridColumn;
+  })()`);
+  check("每行有 3 个字段 + 1 个错误行", childCount === 4, `${childCount} 个子元素: ${childClasses}`);
+  check("错误行占满整行，不算一列", errSpan === "1 / -1" || errSpan === "1/-1", String(errSpan));
+  check("网格仍是 3 列", declaredCols === 3, `声明 ${declaredCols} 列`);
   dom3.window.close();
 
   // ---------------------------------------------------------- 断言22
