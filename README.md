@@ -11,7 +11,7 @@ Web tool for travel agents to prepare the new-member arrival email for The Grand
 - Download the table as a PNG image
 - Representative Code is saved in the browser after first use
 
-Current version: v1.30
+Current version: v1.31
 
 Four static files, no build step. Host with GitHub Pages.
 
@@ -23,6 +23,15 @@ Four static files, no build step. Host with GitHub Pages.
 | `theme.css` | The look the three pages share |
 
 ## Changelog
+
+### v1.31
+
+- **The public tool no longer points at the private ones.** The arrival
+  email generator is open to everybody, so the bar at the top of that page
+  no longer offers the project library or the statistics. Those two belong
+  to the owner, and they are reached by typing the path. The two of them
+  still carry a bar between each other, so the owner can move between
+  them.
 
 ### v1.30
 

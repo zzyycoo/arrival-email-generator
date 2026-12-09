@@ -114,6 +114,29 @@ function makeDom(html) {
 
   // ---------------------------------------------------------- 断言43
   console.log("\n=== 断言43: 统一导航条 ===");
+
+  // The arrival tool is public and everybody uses it. The library and the
+  // statistics page belong to the owner, so the public page must not
+  // point at them.
+  check("index.html 没有指向 library 的链接", !/href="library\.html"/.test(INDEX));
+  check("index.html 没有指向 stats 的链接", !/href="stats\.html"/.test(INDEX));
+  check("index.html 没有导航条", !/class="topnav"/.test(INDEX));
+  check("index.html 正文里没有提到项目库", !/项目库/.test(INDEX));
+  check("index.html 正文里没有提到统计", !/>统计</.test(INDEX));
+
+  // The two private pages keep a bar between them, so the owner can move
+  // between the two without typing a path.
+  for (const [name, src] of [["library.html", LIBRARY], ["stats.html", STATS]]) {
+    check(`${name} 有导航条`, /class="topnav"/.test(src));
+    check(`${name} 导航里有项目库链接`, /href="library\.html"/.test(src));
+    check(`${name} 导航里有统计链接`, /href="stats\.html"/.test(src));
+    // The brand in the bar still points at the public page, so only the
+    // list of links is checked. The bar must not offer the public tool.
+    const linksBlock = (src.match(/<div class="links">([\s\S]*?)<\/div>/) || ["",""])[1];
+    check(`${name} 导航不再指向公开的邮件页`, !/href="index\.html"/.test(linksBlock),
+          linksBlock.trim().slice(0, 60));
+  }
+
   for (const [name, src] of Object.entries(PAGES)) {
     const dom = makeDom(src);
     const w = dom.window;
@@ -135,9 +158,10 @@ function makeDom(html) {
       });
     })()`);
     const d = JSON.parse(got);
+    if (name === "index.html") continue;  // the public page has no bar
     check(`${name} 有导航条`, d.found === true);
     check(`${name} 导航条是吸顶的`, d.position === "sticky", d.position);
-    check(`${name} 导航有 3 个链接`, d.linkCount === 3, String(d.linkCount));
+    check(`${name} 导航有 2 个链接`, d.linkCount === 2, String(d.linkCount));
     check(`${name} 正好标记一个当前页`, d.onCount === 1, `${d.onCount} 个`);
     check(`${name} 品牌名一致`, d.brand === "Agent Project", d.brand);
     // jsdom has no layout engine, so the height cannot be measured here.
@@ -153,15 +177,18 @@ function makeDom(html) {
     const navUsesBareBar = /class="bar"/.test(navBlock);
     check(`${name} 导航内层用独立类名`,
           /class="navrow"/.test(navBlock) && !navUsesBareBar, navBlock.slice(0, 60));
-    check(`${name} 链接指向三个工具`,
-      JSON.stringify(d.hrefs) === JSON.stringify(["index.html", "library.html", "stats.html"]),
-      JSON.stringify(d.hrefs));
+    const want = name === "library.html"
+      ? ["library.html", "stats.html"]
+      : ["library.html", "stats.html"];
+    check(`${name} 链接指向两个私有工具`,
+      JSON.stringify(d.hrefs) === JSON.stringify(want), JSON.stringify(d.hrefs));
     dom.window.close();
   }
 
   // The current page marker must be the right one.
-  const expected = { "index.html": "到达邮件", "library.html": "项目库", "stats.html": "统计" };
+  const expected = { "library.html": "项目库", "stats.html": "统计" };
   for (const [name, src] of Object.entries(PAGES)) {
+    if (!(name in expected)) continue;
     const dom = makeDom(src);
     const w = dom.window;
     await new Promise((r) => setTimeout(r, 300));
