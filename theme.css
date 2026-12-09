@@ -1,0 +1,136 @@
+/* ---------------------------------------------------------------------------
+   theme.css — one look for the three tools of this project.
+
+   index.html (Arrival Email Generator), library.html (AI Side Project
+   Library) and stats.html (Usage Stats) are three views of the same work.
+   They used to look like three different products: one was dark green with
+   Segoe UI and 10px corners, the other two were blue with system fonts and
+   12px corners. This file holds the parts they have in common, so the
+   accent colour, the font stack, the corner radius and the base classes
+   are written down once.
+
+   Keep the page specific rules in each page's own <style> block. Only put
+   a rule here when two or more pages want the same thing.
+   --------------------------------------------------------------------------- */
+
+:root{
+  /* One accent for the whole project. The old blue #2f6feb is kept as
+     --accent-blue for the places that still need it as a second colour
+     (the language pills in the stats table). */
+  --bg:#f3f5f4;
+  --surface:#fff;
+  --panel:#fff;
+  --ink:#1d2a26;
+  --muted:#62706b;
+  --line:#d5dcd9;
+  --accent:#1f5c4d;
+  --accent-ink:#fff;
+  --accent-blue:#2f6feb;
+  --warn:#a3341f;
+  --ok:#1e8e5a;
+  --gold:#b26a00;
+  --radius:10px;
+  --font:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+
+/* The same dark palette on every page. A page that is dark green in one
+   place and light blue in another is what made these read as three
+   separate products. */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121917;--surface:#1b2420;--panel:#1b2420;--ink:#e6eeea;--muted:#92a39c;
+    --line:#33423c;--accent:#5fb89f;--accent-ink:#0c1512;--warn:#ff9b86;
+    --accent-blue:#7aa9f5;--ok:#5cc79b;--gold:#e0a94a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121917;--surface:#1b2420;--panel:#1b2420;--ink:#e6eeea;--muted:#92a39c;
+  --line:#33423c;--accent:#5fb89f;--accent-ink:#0c1512;--warn:#ff9b86;
+  --accent-blue:#7aa9f5;--ok:#5cc79b;--gold:#e0a94a;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.5 var(--font);
+  -webkit-text-size-adjust:100%;
+}
+
+/* The base classes. Every page uses these names for the same things, so a
+   rule written here cannot disagree with the same rule in another page. */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.btn{font:inherit;font-weight:600;border-radius:7px;padding:9px 18px;cursor:pointer;
+  border:1px solid var(--accent);background:transparent;color:var(--accent)}
+.btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.muted{color:var(--muted)}
+.hide{display:none}
+.note{font-size:13px;color:var(--muted)}
+
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,
+button:focus-visible,a:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+
+
+/* Tinted surfaces. They used to be hard coded light colours, which turned
+   into unreadable pale blocks in dark mode. Each one is now a mix of the
+   accent or the status colour with the page background, so it works in
+   both themes. They are variables, not classes, because a rule often wants
+   the background without the matching text colour. */
+:root{
+  --tint-accent-bg:color-mix(in srgb,var(--accent) 14%,var(--bg));
+  --tint-ok-bg:color-mix(in srgb,var(--ok) 14%,var(--bg));
+  --tint-gold-bg:color-mix(in srgb,var(--gold) 16%,var(--bg));
+  --tint-blue-bg:color-mix(in srgb,var(--accent-blue) 14%,var(--bg));
+  --tint-muted-bg:color-mix(in srgb,var(--muted) 12%,var(--bg));
+}
+
+/* ---------------------------------------------------------------------------
+   The navigation bar. The same bar on all three pages, so the reader can
+   move between the tools and can tell they belong to one another.
+   --------------------------------------------------------------------------- */
+.topnav{
+  position:sticky;top:0;z-index:40;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topnav .navrow{
+  max-width:1120px;margin:0 auto;padding:9px 16px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.topnav .brand{
+  font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+}
+.topnav .brand svg{display:block}
+.topnav .links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.topnav .links a{
+  font-size:13px;color:var(--muted);text-decoration:none;
+  padding:5px 11px;border-radius:999px;white-space:nowrap;
+}
+.topnav .links a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.topnav .links a.on{color:var(--accent-ink);background:var(--accent);font-weight:600}
+.topnav .links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------------------------------------------------------------------------
+   The favicon. Three pages, one mark, so the tab strip and the bookmarks
+   are tellable apart at a glance. Inlined so there is no extra request and
+   nothing to 404.
+   --------------------------------------------------------------------------- */
+.favicon{display:none}
+
+@media (max-width:640px){
+  .topnav .bar{padding:8px 12px;gap:8px}
+  .topnav .brand span{display:none}
+  .topnav .links{margin-left:0;width:100%;justify-content:flex-start}
+  .topnav .links a{padding:5px 9px;font-size:12px}
+}

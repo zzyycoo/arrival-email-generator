@@ -23,6 +23,10 @@ function check(name, pass, detail) {
 }
 
 const INDEX = fs.readFileSync(path.join(REPO, "index.html"), "utf8");
+// The shared theme.css holds the base classes now, so a rule can live in
+// either file. Load it and look in both.
+const THEME_PATH = path.join(REPO, "theme.css");
+const THEME = fs.existsSync(THEME_PATH) ? fs.readFileSync(THEME_PATH, "utf8") : "";
 const LIBRARY = fs.readFileSync(path.join(REPO, "library.html"), "utf8");
 const STATS = fs.readFileSync(path.join(REPO, "stats.html"), "utf8");
 
@@ -30,7 +34,13 @@ function makeDom(html, opts) {
   const vc = new VirtualConsole();
   vc.on("jsdomError", () => {});
   const options = opts || {};
-  return new JSDOM(html, {
+  // jsdom does not fetch an external stylesheet, so a page that gets its
+  // base classes from theme.css would look unstyled here. Inline it.
+  const withTheme = html.replace(
+    '<link rel="stylesheet" href="theme.css">',
+    `<style>${THEME}</style>`
+  );
+  return new JSDOM(withTheme, {
     runScripts: "dangerously",
     url: "https://zzyycoo.github.io/arrival-email-generator/index.html",
     virtualConsole: vc,
@@ -60,8 +70,9 @@ function makeDom(html, opts) {
 (async () => {
   // ---------------------------------------------------------- 断言26
   console.log("\n=== 断言26: stats.html 看板登录前不露出 ===");
-  check("stats.html 定义了 .hide", /\.hide\{display:none\}/.test(STATS),
-        /\.hide\{display:none\}/.test(STATS) ? "已定义" : "缺失");
+  const hideDefined = /\.hide\{display:none\}/.test(STATS) || /\.hide\{display:none\}/.test(THEME);
+  check(".hide 已定义（在 stats.html 或 theme.css）", hideDefined,
+        hideDefined ? "已定义" : "缺失");
   check("看板初始带 hide 类", /id="dash" class="hide"/.test(STATS));
   // The rule has to exist in the same sheet the page actually uses.
   const statsDom = makeDom(STATS);
@@ -83,7 +94,7 @@ function makeDom(html, opts) {
   // ---------------------------------------------------------- 断言27
   console.log("\n=== 断言27: index.html 语言胶囊有背景 ===");
   const definedVars = new Set(
-    (INDEX.match(/--[a-z-]+\s*:/g) || []).map((v) => v.replace(/\s*:$/, ""))
+    ((INDEX + THEME).match(/--[a-z-]+\s*:/g) || []).map((v) => v.replace(/\s*:$/, ""))
   );
   const langbarRule = (INDEX.match(/\.langbar\{[^}]*\}/) || [""])[0];
   const bgVar = (langbarRule.match(/background:\s*var\((--[a-z-]+)\)/) || [])[1];
@@ -94,7 +105,9 @@ function makeDom(html, opts) {
 
   // ---------------------------------------------------------- 断言28
   console.log("\n=== 断言28: library.html .muted 有定义 ===");
-  check("library.html 定义了 .muted", /\.muted\{color:var\(--muted\)\}/.test(LIBRARY));
+  check(".muted 已定义（在 library.html 或 theme.css）",
+        /\.muted\{color:var\(--muted\)\}/.test(LIBRARY) ||
+        /\.muted\{color:var\(--muted\)\}/.test(THEME));
   const mutedUses = (LIBRARY.match(/class="muted"/g) || []).length;
   check("确实有元素在用 .muted", mutedUses > 0, `${mutedUses} 处`);
   // The rule must not be shadowed by a later rule with the same specificity.
@@ -117,7 +130,8 @@ function makeDom(html, opts) {
   check("发送按钮不是 primary（描边）", !sendBtn.includes("primary"), sendBtn);
   check("发送按钮带 btn 基础类", sendBtn.includes("btn"), sendBtn);
   // The outline style has to come from the shared .btn rule.
-  const btnRule = (INDEX.match(/button\.btn\{[^}]*\}/) || [""])[0];
+  const btnRule = (INDEX.match(/button\.btn\{[^}]*\}/) || [""])[0] +
+                  (THEME.match(/\.btn\{[^}]*\}/) || [""])[0];
   check(".btn 规则是透明背景+描边", /background:transparent/.test(btnRule) && /border:1px solid var\(--accent\)/.test(btnRule));
 
   // ---------------------------------------------------------- 断言30

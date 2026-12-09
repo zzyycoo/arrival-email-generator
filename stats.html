@@ -2,26 +2,22 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='4' width='22' height='16' rx='3' fill='%231f5c4d'/%3E%3Cpath d='M2 6.5 12 13l10-6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Usage Stats · Agent Project</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-  :root{
-    --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --ink:#1b1f24; --muted:#6b7480;
-    --accent:#2f6feb; --warn:#c0392b; --ok:#1e8e5a;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+/* The palette, the font stack and the base classes live in theme.css.
+   What is left here belongs to this page alone. */
   .wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
   h1{font-size:20px;margin:0 0 4px}
   .sub{color:var(--muted);font-size:13px;margin:0 0 20px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
   .card h2{font-size:15px;margin:0 0 14px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
   .lock{max-width:340px;margin:80px auto;text-align:center}
   .lock input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:14px 0 10px}
-  button{cursor:pointer;font:inherit;padding:11px 18px;border-radius:8px;border:1px solid var(--line);background:#fff}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button{cursor:pointer;font:inherit;padding:11px 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
   button.primary:disabled{opacity:.5;cursor:not-allowed}
   .err{color:var(--warn);font-size:13px;min-height:18px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
@@ -34,8 +30,8 @@
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:60px}
   .pager{display:flex;align-items:center;gap:12px;margin-top:12px}
-  .pager button{font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
-  .pager button:hover:not(:disabled){background:#f2f2f2}
+  .pager button{font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+  .pager button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 7%,var(--panel))}
   .pager button:disabled{opacity:.4;cursor:default}
   .pager span{font-size:12px}
   .bar i{display:block;height:100%;background:var(--accent)}
@@ -44,18 +40,33 @@
   .trend .d i{width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;display:block}
   .trend .d small{color:var(--muted);font-size:9px;white-space:nowrap;transform:rotate(-45deg);transform-origin:center}
   .lang{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
-  .lang.zh{background:#e8f0fe;color:#2f6feb}
-  .lang.en{background:#e6f4ea;color:#1e8e5a}
-  .lang.vi{background:#fdf0e3;color:#b26a00}
-  .muted{color:var(--muted)}
+  .lang.zh{background:var(--tint-blue-bg);color:var(--accent-blue)}
+  .lang.en{background:var(--tint-ok-bg);color:var(--ok)}
+  .lang.vi{background:var(--tint-gold-bg);color:var(--gold)}
   .sub2{color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5}
   code{background:#f1f3f5;padding:1px 5px;border-radius:4px;font-size:12px}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .hide{display:none}
   @media(max-width:760px){.cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<nav class="topnav">
+  <div class="navrow">
+    <a class="brand" href="index.html">
+      <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="1" y="4" width="22" height="16" rx="3" fill="var(--accent)"/>
+        <path d="M2 6.5 12 13l10-6.5" fill="none" stroke="var(--accent-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Agent Project</span>
+    </a>
+    <div class="links">
+      <a href="index.html">到达邮件 Arrival</a>
+      <a href="library.html">项目库 Library</a>
+      <a href="stats.html" class="on">统计 Stats</a>
+    </div>
+  </div>
+</nav>
+
 <div class="wrap">
 
 <div id="lock" class="lock card">

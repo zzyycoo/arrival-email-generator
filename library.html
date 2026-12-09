@@ -2,50 +2,45 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='4' width='22' height='16' rx='3' fill='%231f5c4d'/%3E%3Cpath d='M2 6.5 12 13l10-6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 副业项目库 · AI Side Project Library</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-  :root{
-    --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --ink:#1b1f24; --muted:#6b7480;
-    --accent:#2f6feb; --warn:#c0392b; --ok:#1e8e5a; --gold:#b26a00;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+/* The palette, the font stack and the base classes live in theme.css.
+   What is left here belongs to this page alone. */
   .wrap{max-width:1120px;margin:0 auto;padding:24px 16px 70px}
   header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
   h1{font-size:22px;margin:0}
   .sub{color:var(--muted);font-size:13px;margin:0 0 20px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
 
   /* filters */
   .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
   .filters input[type=search]{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
-  select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
   .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
-  .chip{padding:5px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font-size:13px;color:var(--muted)}
-  .chip:hover{background:#f0f2f5}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .chip{padding:5px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer;font-size:13px;color:var(--muted)}
+  .chip:hover{background:color-mix(in srgb,var(--ink) 7%,var(--panel))}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
   .chip .n{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
 
   /* project cards */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
   .proj{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;
     text-decoration:none;color:inherit;cursor:pointer}
-  .proj:hover{border-color:#c9d2de;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .proj:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 2px 10px rgba(0,0,0,.05)}
   .proj:focus-visible{outline:2px solid #2f6feb;outline-offset:2px}
   .proj h3{margin:0 0 4px;font-size:16px;line-height:1.4}
   .proj .zh{color:var(--muted);font-size:13px;margin-bottom:8px}
   .proj p{margin:0 0 12px;font-size:13px;color:#4a5158;flex:1}
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:#eef1f5;color:var(--muted)}
-  .tag.cat{background:#e8f0fe;color:var(--accent)}
-  .tag.money{background:#e6f6ee;color:var(--ok);font-weight:600}
-  .tag.reg{background:#fdf1e0;color:var(--gold)}
+  .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--tint-muted-bg);color:var(--muted)}
+  .tag.cat{background:var(--tint-accent-bg);color:var(--accent)}
+  .tag.money{background:var(--tint-ok-bg);color:var(--ok);font-weight:600}
+  .tag.reg{background:var(--tint-gold-bg);color:var(--gold)}
   .meta{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
   .meta b{color:var(--ink);font-weight:600}
-  .star{color:#d4a017}
-  .new-badge{font-size:11px;color:var(--accent);background:#e8f0fe;padding:2px 8px;border-radius:10px}
+  .star{color:var(--gold)}
+  .new-badge{font-size:11px;color:var(--accent);background:var(--tint-accent-bg);padding:2px 8px;border-radius:10px}
 
   /* detail */
   #detail{display:none}
@@ -58,7 +53,6 @@
   .body-text{white-space:pre-wrap;font-size:14px;line-height:1.75;color:#33383d}
   a{color:var(--accent)}
   .empty{text-align:center;padding:50px 20px;color:var(--muted)}
-  .muted{color:var(--muted)}
   /* Loading, empty and failed are three different situations and each one
      has to say so. A blank grid looks like a broken page. */
   .state{text-align:center;padding:46px 20px;color:var(--muted);
@@ -71,23 +65,39 @@
 
   /* pager */
   .pager{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:22px}
-  .pager button{font-size:13px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
-  .pager button:hover:not(:disabled){background:#f0f2f5}
+  .pager button{font-size:13px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}
+  .pager button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 7%,var(--panel))}
   .pager button:disabled{opacity:.4;cursor:default}
   .pager span{font-size:12px;color:var(--muted)}
 
   .note{font-size:12px;color:var(--muted);margin-top:10px}
   .lock{max-width:340px;margin:60px auto;text-align:center}
   .lock input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:14px 0 10px}
-  button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
   button:disabled{opacity:.5;cursor:not-allowed}
   .err{color:var(--warn);font-size:13px;min-height:18px}
-  .hide{display:none}
   @media(max-width:640px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
 </style>
 </head>
 <body>
+<nav class="topnav">
+  <div class="navrow">
+    <a class="brand" href="index.html">
+      <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="1" y="4" width="22" height="16" rx="3" fill="var(--accent)"/>
+        <path d="M2 6.5 12 13l10-6.5" fill="none" stroke="var(--accent-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Agent Project</span>
+    </a>
+    <div class="links">
+      <a href="index.html">到达邮件 Arrival</a>
+      <a href="library.html" class="on">项目库 Library</a>
+      <a href="stats.html">统计 Stats</a>
+    </div>
+  </div>
+</nav>
+
 <div class="wrap">
 
 <header>

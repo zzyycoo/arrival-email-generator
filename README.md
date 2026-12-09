@@ -11,11 +11,45 @@ Web tool for travel agents to prepare the new-member arrival email for The Grand
 - Download the table as a PNG image
 - Representative Code is saved in the browser after first use
 
-Current version: v1.29
+Current version: v1.30
 
-Single static file (`index.html`), no build step. Host with GitHub Pages.
+Four static files, no build step. Host with GitHub Pages.
+
+| File | What it is |
+|---|---|
+| `index.html` | Arrival Email Generator |
+| `library.html` | AI Side Project Library |
+| `stats.html` | Usage Stats (password protected) |
+| `theme.css` | The look the three pages share |
 
 ## Changelog
+
+### v1.30
+
+- **The three pages look like one product.** They used to be three
+  different tools: one was dark green with Segoe UI and 10px corners, the
+  other two were blue with system fonts and 12px corners. A shared
+  `theme.css` now holds the colour, the font and the corners, and all
+  three pages use it.
+- **You can move between the tools.** A bar at the top of every page
+  carries the name of the project and the three links, and marks the page
+  you are on. The bar stays in place while you scroll.
+- **The project library and the statistics page have a dark mode.** Only
+  the arrival tool had one. The pale backgrounds that were written into
+  those pages were turned into colours that follow the theme, so nothing
+  looks like a white block in the dark.
+- **The selected item is readable in the dark.** The chosen language and
+  the chosen category were white on a light green, which is about 2 to 1
+  against the 4.5 that is needed. The text is now the dark counterpart of
+  the accent colour and reads at 7.8 to 1.
+- **The two buttons stay in reach on a phone.** The form is longer than
+  the screen, and the button that finishes the job used to sit at the
+  bottom of it. It is now pinned to the bottom of the screen, with a
+  soft background, and the page keeps room for it so nothing is hidden
+  underneath.
+- **The three pages have a favicon.** The tab and the bookmark showed a
+  blank sheet. They show the same envelope now, so the pages are tellable
+  apart at a glance.
 
 ### v1.29
 
