@@ -38,16 +38,16 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline
 .group>.ghead .num{font-weight:650;font-size:14px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:999px;padding:1px 10px;white-space:nowrap}
 .group>.ghead .glabel{font-size:13px;color:var(--muted)}
 .group>.ghead .sp{flex:1}
-.group>.ghead .rm{border:none;background:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;border-radius:5px}
+.group>.ghead .rm{border:none;background:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;width:40px;height:40px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
 .group>.ghead .rm:hover{color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
 .group>.shared{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;padding:10px 0 6px;border-bottom:1px dashed var(--line);margin-bottom:2px}
 .group>.shared .note{font-size:12px;color:var(--muted);margin:0}
-.langbar{position:absolute;top:12px;right:0;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;z-index:5}
+.langbar{position:absolute;top:12px;right:0;display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;z-index:5}
 .langbar button{border:none;background:none;font:inherit;font-size:13px;color:var(--muted);padding:4px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .langbar button:hover{color:var(--ink)}
 .langbar button.on{background:var(--accent);color:#fff;font-weight:600}
 main{position:relative}
-.rm{background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;height:38px;width:38px;cursor:pointer;font-size:18px}
+.rm{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;height:40px;width:40px;cursor:pointer;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
 .rm:hover{color:var(--warn);border-color:var(--warn)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 button.btn{font:inherit;font-weight:600;border-radius:7px;padding:9px 18px;cursor:pointer;border:1px solid var(--accent);background:transparent;color:var(--accent)}
@@ -83,7 +83,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button type="button" data-lang="en">EN</button>
   <button type="button" data-lang="vi">VI</button>
 </div>
-<h1>Arrival Email Generator<span class="ver" id="ver">v1.27</span></h1>
+<h1>Arrival Email Generator<span class="ver" id="ver">v1.28</span></h1>
 <p class="sub" data-i18n="sub"></p>
 
 <section class="panel hide" id="setup">
@@ -112,7 +112,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <div class="actions" style="margin:0 0 18px">
   <button class="btn primary" id="gen" type="button" data-i18n="generate"></button>
-  <button class="btn primary" id="send" type="button" disabled data-i18n="send"></button>
+  <button class="btn" id="send" type="button" disabled data-i18n="send"></button>
 </div>
 <div class="err" id="err" role="alert"></div>
 
@@ -455,10 +455,14 @@ function addGroup(shared){
     if (gn) gn.focus();
   };
 
-  // Inherit the arrival date and time from the group above.
+  // Inherit the arrival date and time from the group above. A group with no
+  // explicit date starts on today, which is what the tool is normally used
+  // for, so the field is never left empty for the user to hunt down.
   if (shared){
-    g.querySelector(".ad").value = shared.ad || "";
+    g.querySelector(".ad").value = shared.ad || isoToday();
     g.querySelector(".at").value = shared.at || "";
+  } else {
+    g.querySelector(".ad").value = isoToday();
   }
 
   g.querySelector(".rm").onclick = () => {

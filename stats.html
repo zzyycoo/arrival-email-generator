@@ -51,6 +51,7 @@
   .sub2{color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5}
   code{background:#f1f3f5;padding:1px 5px;border-radius:4px;font-size:12px}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .hide{display:none}
   @media(max-width:760px){.cols{grid-template-columns:1fr}}
 </style>
 </head>
@@ -224,12 +225,18 @@ function render(d, server){
   // trend
   const daily = d.daily || [];
   const max = Math.max(1, ...daily.map(x => x.n));
+  // Thirty bars in a narrow card leave about seven pixels for each one, so a
+  // label on every bar turns into an unreadable pile. Only every fifth day
+  // carries a label; the rest keep the tooltip on the bar itself.
+  const LABEL_EVERY = 5;
+  const lastDay = daily.length - 1;
   $("trend").innerHTML = daily.length
-    ? daily.map(x => {
+    ? daily.map((x, i) => {
         const h = Math.max(2, Math.round(x.n / max * 100));
-        const label = x.day.slice(5);
+        const show = (i % LABEL_EVERY === 0) || i === lastDay;
+        const label = show ? `<small>${x.day.slice(5)}</small>` : "";
         return `<div class="d" title="${x.day}: ${x.n} 次 / ${x.people} 人次 / ${x.devices} 设备">
-                  <i style="height:${h}%"></i><small>${label}</small></div>`;
+                  <i style="height:${h}%"></i>${label}</div>`;
       }).join("")
     : `<p class="muted">暂无数据</p>`;
 

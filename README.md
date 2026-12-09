@@ -11,11 +11,41 @@ Web tool for travel agents to prepare the new-member arrival email for The Grand
 - Download the table as a PNG image
 - Representative Code is saved in the browser after first use
 
-Current version: v1.27
+Current version: v1.28
 
 Single static file (`index.html`), no build step. Host with GitHub Pages.
 
 ## Changelog
+
+### v1.28
+
+- **The statistics page no longer shows the dashboard before the password is
+  entered.** The dashboard carried a `hide` class, but no stylesheet ever
+  defined it, so the whole board — an empty trend card, empty tables — sat
+  under the login box. The rule is there now, and the board appears when the
+  password is accepted.
+- **The language switcher has a background.** It asked for a colour the page
+  never defined, so the three buttons were transparent and the form showed
+  through them while scrolling.
+- **Secondary text on the project library is dimmed.** The class that marks
+  it existed on four elements but was never styled, so the English name
+  next to the title read like the second half of the title.
+- **Only one button is solid.** "Generate preview" was the single next step,
+  but "Send email" looked exactly the same, so there were two equal
+  choices. The send button is now an outline and lights up once there is
+  something to send.
+- **The delete buttons are easier to hit.** The one in the group header was
+  about 24 by 22 pixels. Both are now 40 by 40, which is the size a finger
+  can find without aiming.
+- **The arrival date starts on today.** The field was always empty, so every
+  use began with the same extra click, and the empty box showed a date
+  placeholder in whatever language the browser used. A new group still
+  inherits the date from the group above it, and a date you set yourself is
+  never overwritten.
+- **The 30 day trend labels every fifth day.** Thirty rotated labels in a
+  narrow card left about seven pixels for each one, so they piled up on top
+  of each other and became unreadable on a phone. Every bar still carries
+  the full date in its tooltip.
 
 ### v1.27
 
