@@ -11,7 +11,7 @@ Web tool for travel agents to prepare the new-member arrival email for The Grand
 - Download the table as a PNG image
 - Representative Code is saved in the browser after first use
 
-Current version: v1.32
+Current version: v1.33
 
 Four static files, no build step. Host with GitHub Pages.
 
@@ -23,6 +23,42 @@ Four static files, no build step. Host with GitHub Pages.
 | `theme.css` | The look the three pages share |
 
 ## Changelog
+
+### v1.33
+
+- **The hidden buttons stay hidden.** `.hide` was `display:none` without
+  `!important`, so `.actions{display:flex}` in the page style overrode it
+  and the generate/send bar appeared on the settings page. On a phone it
+  was a fixed bottom bar covering the whole settings panel, and pressing
+  "generate preview" used the hidden form's default code. `.hide` now
+  carries `!important`.
+- **The language pills no longer overlap the title on a phone.** At 390px
+  the pills sat on the top-right and covered the title from 267 to 310px.
+  On narrow screens they move above the title as a centred row.
+- **Dark mode colours are readable.** `stats.html` hardcoded
+  `code{background:#f1f3f5}` with dark text, and `library.html` hardcoded
+  `.proj p{color:#4a5158}`. Both are now theme variables.
+- **The preview card stays white in dark mode on a phone.** The card
+  background used `var(--surface)`, which turns dark, while the date text
+  stayed `#111`. The card is now fixed to `#fff`.
+- **The trend chart bars have height.** `.d` had no height, so
+  `height:60%` on the bars had no reference and every bar was 2px. `.d`
+  now fills the chart height.
+- **The recent-records table scrolls on a phone.** Seven columns crushed
+  each cell to 1–2 characters and Chinese text stacked vertically. The
+  table now scrolls sideways on narrow screens.
+- **The admin panel is no longer public.** The password box sat at the
+  bottom of every library page. It is now behind a "管理 Admin" link in
+  the top bar, revealed on click.
+- **Inline errors are separated.** Multiple errors on one row were joined
+  with a bare space. They are now joined with `；`.
+- **Focus rings and spinner use the accent colour.** `#2f6feb` (blue) is
+  replaced with `var(--accent)` (green) on `.proj:focus-visible` and
+  `.spinner`.
+- **Category chips scroll horizontally on a phone.** Seven chips wrapped
+  into four rows and pushed the content down. They now scroll in one row.
+- **KPI tiles fill the last row.** Nine tiles in a two-column grid left
+  one orphan. On narrow screens the grid is three columns.
 
 ### v1.32
 

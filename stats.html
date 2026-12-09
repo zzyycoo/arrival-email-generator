@@ -36,7 +36,7 @@
   .pager span{font-size:12px}
   .bar i{display:block;height:100%;background:var(--accent)}
   .trend{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:6px}
-  .trend .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+  .trend .d{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
   .trend .d i{width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;display:block}
   .trend .d small{color:var(--muted);font-size:9px;white-space:nowrap;transform:rotate(-45deg);transform-origin:center}
   .lang{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
@@ -44,9 +44,16 @@
   .lang.en{background:var(--tint-ok-bg);color:var(--ok)}
   .lang.vi{background:var(--tint-gold-bg);color:var(--gold)}
   .sub2{color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5}
-  code{background:#f1f3f5;padding:1px 5px;border-radius:4px;font-size:12px}
+  code{background:var(--tint-muted-bg);padding:1px 5px;border-radius:4px;font-size:12px}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  /* The recent-records table has 7 columns; on a 390px screen each cell
+     shrinks to 1–2 characters and Chinese text stacks vertically. Let it
+     scroll sideways instead of crushing. */
+  @media(max-width:640px){
+    #recTbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    #recTbl th,#recTbl td{white-space:nowrap;font-size:12px;padding:6px 8px}
+  }
 </style>
 </head>
 <body>

@@ -28,10 +28,10 @@
   .proj{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;
     text-decoration:none;color:inherit;cursor:pointer}
   .proj:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 2px 10px rgba(0,0,0,.05)}
-  .proj:focus-visible{outline:2px solid #2f6feb;outline-offset:2px}
+  .proj:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .proj h3{margin:0 0 4px;font-size:16px;line-height:1.4}
   .proj .zh{color:var(--muted);font-size:13px;margin-bottom:8px}
-  .proj p{margin:0 0 12px;font-size:13px;color:#4a5158;flex:1}
+  .proj p{margin:0 0 12px;font-size:13px;color:var(--muted);flex:1}
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--tint-muted-bg);color:var(--muted)}
   .tag.cat{background:var(--tint-accent-bg);color:var(--accent)}
@@ -60,7 +60,7 @@
   .state-msg{color:var(--ink);font-size:14px}
   .state .btn{padding:7px 16px;font-size:13px;cursor:pointer}
   .spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);
-    border-top-color:#2f6feb;animation:spin .8s linear infinite}
+    border-top-color:var(--accent);animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
   /* pager */
@@ -77,7 +77,16 @@
   button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
   button:disabled{opacity:.5;cursor:not-allowed}
   .err{color:var(--warn);font-size:13px;min-height:18px}
-  @media(max-width:640px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+  @media(max-width:640px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}
+    /* Category chips: 7 chips wrap into 4 rows on a phone and push the
+       content down a full screen. One horizontal scroll row instead. */
+    .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+      margin:0 -16px;padding:0 16px 4px;scrollbar-width:thin}
+    .chip{flex:0 0 auto}
+    /* Nine KPI tiles in a 2-column grid leaves one orphan. Three columns
+       fills the last row. */
+    .kpis{grid-template-columns:repeat(3,1fr)!important}
+  }
 </style>
 </head>
 <body>
@@ -93,6 +102,7 @@
     <div class="links">
       <a href="library.html" class="on">项目库 Library</a>
       <a href="stats.html">统计 Stats</a>
+      <a href="#" id="adminEntry" style="font-size:13px">管理 Admin</a>
     </div>
   </div>
 </nav>
@@ -443,7 +453,13 @@ $("fRegion").onchange = () => { page = 1; loadList(); };
 $("fEffort").onchange = () => { page = 1; loadList(); };
 
 // admin
-$("adminCard").classList.remove("hide");
+// The admin card starts hidden; only the "管理 Admin" link in the topnav
+// reveals it. A public visitor never sees the password box.
+$("adminEntry").onclick = e => {
+  e.preventDefault();
+  $("adminCard").classList.remove("hide");
+  $("adminCard").scrollIntoView({ behavior: "smooth", block: "start" });
+};
 // Probe an endpoint that actually requires the admin password before we
 // let anyone into the admin panel. The list endpoint is public, so it can
 // never tell us whether the password was right.

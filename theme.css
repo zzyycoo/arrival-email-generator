@@ -68,7 +68,7 @@ body{
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
 .muted{color:var(--muted)}
-.hide{display:none}
+.hide{display:none!important}
 .note{font-size:13px;color:var(--muted)}
 
 input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);

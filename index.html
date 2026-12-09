@@ -76,6 +76,10 @@ main{position:relative}
   /* The bar covers the bottom of the page, so the page needs room for it
      or the last row of the form sits under the bar. */
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  /* The language pills used to sit on the top-right and overlap the title
+     on a 390px screen. Move them above the title on narrow screens. */
+  .langbar{position:static;justify-content:center;margin:0 0 10px;width:100%}
+  .langbar button{padding:4px 14px;font-size:12px}
 }
 button.btn{padding:9px 18px}
 button.primary{background:var(--accent);color:var(--accent-ink)}
@@ -114,7 +118,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:640px){
   .paper table,.paper table thead,.paper table tbody,.paper table tr,.paper table th,.paper table td{display:block;width:100%}
   .paper table thead{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
-  .paper table tr{border:1px solid #333;border-radius:8px;margin:0 0 10px;padding:6px 4px;background:var(--surface)}
+  .paper table tr{border:1px solid #333;border-radius:8px;margin:0 0 10px;padding:6px 4px;background:#fff}
   .paper table td{border:0;border-bottom:1px solid #d5dcd9;padding:6px 8px;text-align:left;display:flex;justify-content:space-between;gap:12px}
   .paper table tr td:last-child{border-bottom:0}
   .paper table td::before{content:attr(data-label);font-weight:700;flex:0 0 auto;color:#1f5c4d}
@@ -128,7 +132,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button type="button" data-lang="en">EN</button>
   <button type="button" data-lang="vi">VI</button>
 </div>
-<h1>Arrival Email Generator<span class="ver" id="ver">v1.32</span></h1>
+<h1>Arrival Email Generator<span class="ver" id="ver">v1.33</span></h1>
 <p class="sub" data-i18n="sub"></p>
 
 <section class="panel hide" id="setup">
@@ -845,7 +849,7 @@ function clearFieldErrors(){
 function addRowError(row, msg, field){
   const box = row.querySelector(".grow-err");
   if (box){
-    box.textContent = box.textContent ? `${box.textContent} ${msg}` : msg;
+    box.textContent = box.textContent ? `${box.textContent}；${msg}` : msg;
     box.classList.add("on");
   }
   if (field) field.classList.add("bad");
