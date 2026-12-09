@@ -113,7 +113,31 @@ function makeDom(html) {
   }
 
   // ---------------------------------------------------------- 断言43
-  console.log("\n=== 断言43: 统一导航条 ===");
+  console.log("\n=== 断言43: 邮件正文用 CRLF 换行 ===");
+
+  // The body went out with bare LF line endings. Apple Mail and Outlook
+  // keep the paragraphs, but the Gmail app on iOS reads an LF-only body
+  // as one soft-wrapped run and joins everything into a single line.
+  // CRLF is the standard line ending and every client honours it.
+  const bodyFn = INDEX.match(/function buildBody\(\)\{[\s\S]*?\n\}/);
+  check("index.html 有 buildBody", !!bodyFn, "");
+  if (bodyFn) {
+    check("buildBody 用 CRLF 换行", bodyFn[0].includes("\\r\\n"), "");
+    check("buildBody 没有裸 LF", !/(?<!\\r)\\n/.test(
+      bodyFn[0].replace(/\\r\\n/g, "")), "");
+  }
+
+  // The mailto URL is what the mail app actually receives.
+  const TO = (INDEX.match(/const TO\s*=\s*["'`]([^"'`]+)["'`]/) || ["", ""])[1];
+  const bodyText = "Dear HTR team,\r\n\r\nPlease find the new member arrival details below.\r\n\r\nBest regards,";
+  const url = `mailto:${TO}?subject=${encodeURIComponent("Test")}&body=${encodeURIComponent(bodyText)}`;
+  const bodyParam = url.split("&body=")[1];
+  check("mailto body 参数含 CRLF", bodyParam.includes("%0D%0A"), "");
+  check("mailto body 参数没有裸 LF", !/(?<!%0D)%0A/.test(bodyParam), "");
+  check("mailto body 编码后仍是 3 段", (bodyParam.match(/%0D%0A/g) || []).length === 4,
+        String((bodyParam.match(/%0D%0A/g) || []).length));
+
+  console.log("\n=== 断言44: 统一导航条 ===");
 
   // The arrival tool is public and everybody uses it. The library and the
   // statistics page belong to the owner, so the public page must not

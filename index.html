@@ -128,7 +128,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button type="button" data-lang="en">EN</button>
   <button type="button" data-lang="vi">VI</button>
 </div>
-<h1>Arrival Email Generator<span class="ver" id="ver">v1.31</span></h1>
+<h1>Arrival Email Generator<span class="ver" id="ver">v1.32</span></h1>
 <p class="sub" data-i18n="sub"></p>
 
 <section class="panel hide" id="setup">
@@ -927,8 +927,13 @@ function buildTable(code, guests){
 
 // The mail body only carries a short greeting. The guest table is pasted
 // from the clipboard, so it must not be duplicated here as plain text.
+//
+// The line endings are CRLF, not LF. Apple Mail and Outlook keep the
+// paragraphs either way, but the Gmail app on iOS reads an LF-only body
+// as one soft-wrapped run and joins the paragraphs into a single line.
+// CRLF is the standard line ending, so every client keeps the breaks.
 function buildBody(){
-  return `${t("mailGreeting")}\n\n${t("mailIntro")}\n\n${t("mailSign")}`;
+  return `${t("mailGreeting")}\r\n\r\n${t("mailIntro")}\r\n\r\n${t("mailSign")}`;
 }
 
 // The clipboard carries the table itself: HTML for rich mail clients, and a

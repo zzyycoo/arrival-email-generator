@@ -11,7 +11,7 @@ Web tool for travel agents to prepare the new-member arrival email for The Grand
 - Download the table as a PNG image
 - Representative Code is saved in the browser after first use
 
-Current version: v1.31
+Current version: v1.32
 
 Four static files, no build step. Host with GitHub Pages.
 
@@ -23,6 +23,15 @@ Four static files, no build step. Host with GitHub Pages.
 | `theme.css` | The look the three pages share |
 
 ## Changelog
+
+### v1.32
+
+- **The email body keeps its paragraph breaks in the Gmail app on a
+  phone.** The body was sent with bare line feeds. Apple Mail and Outlook
+  keep the paragraphs either way, but Gmail on iPhone reads a body with
+  only line feeds as one soft-wrapped run and joins the greeting, the
+  line about the details and the sign-off into a single line. The body now
+  uses the standard line ending, so every mail app keeps the breaks.
 
 ### v1.31
 
