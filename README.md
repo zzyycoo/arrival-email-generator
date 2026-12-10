@@ -11,7 +11,7 @@ Web tool for travel agents to prepare the new-member arrival email for The Grand
 - Download the table as a PNG image
 - Representative Code is saved in the browser after first use
 
-Current version: v1.33
+Current version: v1.34
 
 Four static files, no build step. Host with GitHub Pages.
 
@@ -23,6 +23,12 @@ Four static files, no build step. Host with GitHub Pages.
 | `theme.css` | The look the three pages share |
 
 ## Changelog
+
+### v1.34
+
+- **The library page shows its stats.** A bar under the header carries the
+  total number of projects, the last update time, and how many entries the
+  collector has added. The deleted count is shown when the API provides it.
 
 ### v1.33
 

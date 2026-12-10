@@ -71,6 +71,13 @@
   .pager span{font-size:12px;color:var(--muted)}
 
   .note{font-size:12px;color:var(--muted);margin-top:10px}
+  /* Library stats bar: total, last update, added, deleted. */
+  .libstats{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);
+    margin:0 0 16px;padding:8px 14px;border-radius:8px;
+    background:color-mix(in srgb,var(--panel) 60%,var(--bg));border:1px solid var(--line)}
+  .libstat b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .libstat-add b{color:var(--ok)}
+  .libstat-del b{color:var(--warn)}
   .lock{max-width:340px;margin:60px auto;text-align:center}
   .lock input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:14px 0 10px}
   button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
@@ -115,6 +122,13 @@
 </header>
 <p class="sub">能真正赚到钱的 AI 项目。精选项目经过人工核实，新条目由抓取器自动收集，等你筛选。<br>
 Projects that can actually earn money. The curated ones were checked by hand; the new ones come from the collector and wait for your review.</p>
+
+<div class="libstats" id="libStats">
+  <span class="libstat"><b id="lsTotal">—</b> <span>个项目 · Projects</span></span>
+  <span class="libstat"><b id="lsUpdated">—</b> <span>最后更新 · Last update</span></span>
+  <span class="libstat libstat-add"><b id="lsAdded">—</b> <span>条已添加 · Added</span></span>
+  <span class="libstat libstat-del"><b id="lsDeleted">—</b> <span>条已删除 · Deleted</span></span>
+</div>
 
 <div id="main">
   <div class="filters">
@@ -280,6 +294,8 @@ async function loadList(){
 
   // category chips with counts
   const cats = d.facets.category || [];
+  // Sync the total to the stats bar.
+  $("lsTotal").textContent = d.total;
   $("cats").innerHTML =
     `<button class="chip ${category === "" ? "on" : ""}" data-c="">全部<span class="n">${d.total}</span></button>` +
     cats.map(c => `<button class="chip ${category === c.category ? "on" : ""}" data-c="${esc(c.category)}">${esc(CAT_NAME[c.category] || c.category)}<span class="n">${c.n}</span></button>`).join("");
@@ -565,7 +581,26 @@ $("clearNew").onclick = async () => {
   loadList(); loadQueue(); loadAdmin();
 };
 
+// Library stats bar: total, last update, added, deleted.
+// The total comes from the projects list; the rest from the collector log.
+async function loadLibStats(){
+  try {
+    const d = await api("/api/library-stats");
+    const log = d.log || [];
+    if (log.length){
+      const last = log[log.length - 1];
+      $("lsUpdated").textContent = new Date(last.ts).toLocaleDateString("zh-CN", {
+        month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+    }
+    const added = log.reduce((a, l) => a + (l.kept || 0), 0);
+    $("lsAdded").textContent = added;
+    if (typeof d.deleted === "number") $("lsDeleted").textContent = d.deleted;
+  } catch (e) { /* stats are a bonus, not a requirement */ }
+}
+
 loadList();
+loadLibStats();
 // Open the list, or the project the link points at.
 const startSlug = decodeURIComponent(location.hash.replace(/^#/, ""));
 if (startSlug) openProject(startSlug, false);
